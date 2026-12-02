@@ -40,7 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function selectCNGroup(group) {
     selectedCNGroup.value = { id: group.id, name: group.name, code: group.code }
-    await window.api.saveConfig({ cnGroupId: group.id })
+    await window.api.saveConfig({ cnGroupId: group.id, cnGroupName: group.name || '', cnGroupCode: group.code || '' })
   }
 
   async function clearCNGroup() {
@@ -153,7 +153,8 @@ export const useAuthStore = defineStore('auth', () => {
           selectedStations.value = config.stationIds.map(id => ({ id, name: '' }))
         }
         if (config.cnGroupId) {
-          selectedCNGroup.value = { id: config.cnGroupId, name: '' }
+          // ชื่อที่จำไว้ตอนเลือก (ถ้าว่าง หน้า Dashboard จะหาจากรายการให้เหมือนเดิม)
+          selectedCNGroup.value = { id: config.cnGroupId, name: config.cnGroupName || '', code: config.cnGroupCode || '' }
         }
         if (config.workflowMode) {
           workflowMode.value = config.workflowMode

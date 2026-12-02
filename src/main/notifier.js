@@ -5,7 +5,7 @@ const path = require('path')
 const { pathToFileURL } = require('url')
 
 const WIDTH    = 340
-const HEIGHT   = 128
+const HEIGHT   = 120
 const MARGIN   = 16
 const GAP      = 8
 const DURATION = 1500

@@ -120,7 +120,8 @@
       </PickerPopover>
 
       <!-- Station picker -->
-      <PickerPopover v-model:open="showStationSelect" label="เลือกจุดตรวจ" align="end" class="flex-1 min-w-[220px]">
+      <!-- จุดตรวจได้แถวเต็ม: เลือกหลายจุด ชิปเรียงตามแนวนอนไม่กินความสูง -->
+      <PickerPopover v-model:open="showStationSelect" label="เลือกจุดตรวจ" class="basis-full">
         <template #trigger="{ open, toggle }">
           <div class="flex items-start gap-2">
             <button

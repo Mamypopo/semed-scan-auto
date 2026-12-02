@@ -52,6 +52,8 @@ function getMergedConfig() {
     token: storeConfig.token,
     stationIds: storeConfig.stationIds || [],
     cnGroupId: storeConfig.cnGroupId || null,
+    cnGroupName: storeConfig.cnGroupName || '',
+    cnGroupCode: storeConfig.cnGroupCode || '',
     workflowMode: storeConfig.workflowMode || null,
     baseUrl: storeConfig.baseUrl || envConfig.apiBaseUrl
   }

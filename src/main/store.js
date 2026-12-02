@@ -6,6 +6,8 @@ const store = new Store({
     token: '',
     stationIds: '[]',
     cnGroupId: '',
+    cnGroupName: '',
+    cnGroupCode: '',
     baseUrl: '',
     scanInputMode: 'manual',
     workflowMode: ''
@@ -33,6 +35,9 @@ const getConfig = () => ({
   token: store.get('token'),
   stationIds: getStationIds(),
   cnGroupId: getCnGroupId(),
+  // ชื่อ/รหัส CNGroup ที่เลือกไว้ — เปิดแอปใหม่จะได้แสดงชื่อได้ทันที (ไม่ต้องหาในรายการ 100 อันแรก)
+  cnGroupName: store.get('cnGroupName') || '',
+  cnGroupCode: store.get('cnGroupCode') || '',
   baseUrl: store.get('baseUrl'),
   scanInputMode: getScanInputMode(),
   workflowMode: getWorkflowMode()
@@ -41,7 +46,12 @@ const getConfig = () => ({
 const saveConfig = (config) => {
   if (config.token !== undefined) store.set('token', config.token)
   if (config.stationIds !== undefined) setStationIds(config.stationIds)
-  if (config.cnGroupId !== undefined) setCnGroupId(config.cnGroupId)
+  if (config.cnGroupId !== undefined) {
+    setCnGroupId(config.cnGroupId)
+    // เปลี่ยน/ล้าง CNGroup ทุกครั้ง ชื่อเปลี่ยนตาม (ไม่ส่งมา = ล้าง กันชื่อค้างของกลุ่มเดิม)
+    store.set('cnGroupName', config.cnGroupName || '')
+    store.set('cnGroupCode', config.cnGroupCode || '')
+  }
   if (config.baseUrl !== undefined) store.set('baseUrl', config.baseUrl)
   if (config.scanInputMode !== undefined) setScanInputMode(config.scanInputMode)
   if (config.workflowMode !== undefined) setWorkflowMode(config.workflowMode)

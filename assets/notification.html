@@ -14,55 +14,54 @@
     font-family: 'Segoe UI', 'Leelawadee UI', Tahoma, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { padding: 8px 10px 8px 8px; height: 100%; display: flex; }
+  .wrap { padding: 8px 10px 8px 8px; height: 100%; display: flex; align-items: flex-end; }
 
+  /* การ์ดขาวเรียบ เบา — สีสถานะอยู่ที่ไอคอนกลมเล็กกับเส้นนับถอยหลังเท่านั้น */
   .card {
-    --tone: #22c55e;
-    --tone-soft: #f0fdf4;
-    flex: 1;
+    --tone: #16a34a;
+    --tone-soft: #dcfce7;
+    width: 100%;
+    max-height: 100%;
     display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 11px 30px 12px 12px;
     background: #fff;
-    border: 1px solid rgba(9, 9, 11, 0.08);
-    border-radius: 14px;
-    box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.28), 0 2px 6px rgba(9, 9, 11, 0.08);
+    border: 1px solid rgba(9, 9, 11, 0.07);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px -8px rgba(9, 9, 11, 0.22), 0 1px 3px rgba(9, 9, 11, 0.06);
     overflow: hidden;
     position: relative;
-    animation: slideIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: slideIn 0.2s ease-out;
   }
-  .card.warning { --tone: #f59e0b; --tone-soft: #fffbeb; }
-  .card.error   { --tone: #ef4444; --tone-soft: #fef2f2; }
+  .card.warning { --tone: #d97706; --tone-soft: #fef3c7; }
+  .card.error   { --tone: #dc2626; --tone-soft: #fee2e2; }
 
   @keyframes slideIn {
-    from { transform: translateX(24px); opacity: 0; }
+    from { transform: translateX(16px); opacity: 0; }
     to   { transform: translateX(0);    opacity: 1; }
   }
 
-  /* แถบสถานะเต็มความสูง — เห็นสีจากหางตาได้ทันที */
-  .strip {
-    width: 44px;
+  .icon {
+    width: 26px;
+    height: 26px;
     flex-shrink: 0;
-    background: var(--tone);
+    border-radius: 50%;
+    background: var(--tone-soft);
+    color: var(--tone);
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-top: 1px;
   }
-  .strip svg { width: 22px; height: 22px; color: #fff; }
+  .icon svg { width: 14px; height: 14px; }
 
-  .content {
-    flex: 1;
-    min-width: 0;
-    padding: 9px 30px 11px 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-  }
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .title {
-    font-size: 11.5px;
+    font-size: 11px;
     line-height: 1.3;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--tone);
-    filter: brightness(0.82);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -72,27 +71,35 @@
     gap: 6px;
     align-items: baseline;
     min-width: 0;
-    font-size: 11.5px;
-    line-height: 1.35;
+    font-size: 11px;
+    line-height: 1.4;
   }
   .label { color: #a1a1aa; flex-shrink: 0; }
   .value {
-    color: #3f3f46;
-    font-weight: 500;
+    color: #52525b;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* บรรทัดผู้ป่วย = สิ่งที่ต้องเช็คแวบเดียว */
+  /* ชื่อผู้ป่วย: เด่นแต่ไม่หนา ขึ้นบรรทัดที่ 2 ได้ (นามสกุลต้องไม่หาย) */
+  .line.primary { margin: 1px 0; }
   .line.primary .label { display: none; }
-  .line.primary .value { font-size: 14.5px; font-weight: 700; color: #09090b; }
-  /* ชื่อยาวขึ้นบรรทัดที่ 2 ได้ (นามสกุลต้องไม่หาย) */
-  .line.primary .value { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; word-break: break-word; }
+  .line.primary .value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #18181b;
+    line-height: 1.3;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+  }
   /* ข้อความธรรมดา (เช่น error) ขึ้นได้ 3 บรรทัด — คำแนะนำมักอยู่ท้ายข้อความ */
   .plain {
     font-size: 11.5px;
-    line-height: 1.35;
+    line-height: 1.4;
     color: #3f3f46;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -110,26 +117,25 @@
     border-radius: 50%;
     border: none;
     background: transparent;
-    color: #a1a1aa;
+    color: #c4c4cc;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
   }
-  .close-btn:hover { background: rgba(9, 9, 11, 0.06); color: #09090b; }
-  .close-btn svg { width: 11px; height: 11px; }
+  .close-btn:hover { background: rgba(9, 9, 11, 0.05); color: #52525b; }
+  .close-btn svg { width: 10px; height: 10px; }
 
   .progress {
     position: absolute;
-    left: 44px; right: 0; bottom: 0;
-    height: 3px;
-    background: var(--tone-soft);
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
   }
   .progress-fill {
     height: 100%;
     width: 100%;
     background: var(--tone);
-    opacity: 0.55;
+    opacity: 0.35;
     animation: shrink linear forwards;
     animation-duration: var(--duration, 1500ms);
   }
@@ -144,7 +150,7 @@
 <body>
 <div class="wrap">
   <div class="card" id="card" role="status">
-    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="icon" id="icon" aria-hidden="true"></div>
     <div class="content">
       <div class="title" id="titleEl"></div>
       <div id="bodyEl"></div>
@@ -169,10 +175,9 @@
     error:   '<path d="M7 7l10 10M17 7L7 17"/>'
   }
 
-  const card = document.getElementById('card')
-  card.classList.add(type)
-  document.getElementById('strip').innerHTML =
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[type]}</svg>`
+  document.getElementById('card').classList.add(type)
+  document.getElementById('icon').innerHTML =
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[type]}</svg>`
   document.getElementById('progressFill').style.setProperty('--duration', `${duration}ms`)
   document.getElementById('closeBtn').addEventListener('click', () => window.close())
 
