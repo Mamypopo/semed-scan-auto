@@ -24,5 +24,11 @@ export const useLogStore = defineStore('log', () => {
 
   function clear() { entries.value = [] }
 
-  return { entries, errorCount, add, clear }
+  // เริ่มชุด log ใหม่ (เช่น เปลี่ยนโหมด) — ล้างของเดิม แล้วบอกว่าเริ่มนับจากตอนไหน
+  function startSession(message) {
+    clear()
+    add('info', message)
+  }
+
+  return { entries, errorCount, add, clear, startSession }
 })

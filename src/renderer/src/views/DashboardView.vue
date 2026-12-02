@@ -224,9 +224,9 @@
     </div>
 
     <!-- คำเตือน (แถวเดียวกันเมื่อกว้างพอ) -->
-    <div v-if="!authStore.hasCNGroup || (!authStore.isRecheckMode && !isReady) || (authStore.isRecheckMode && !authStore.hasStations)"
+    <div v-if="setupWarnings.any"
       class="flex flex-wrap gap-2">
-      <div v-if="!authStore.hasCNGroup"
+      <div v-if="setupWarnings.cnGroup"
         class="flex-1 min-w-[260px] flex items-center gap-2 px-3 py-2 rounded-xl"
         style="background:#fffbeb; border:1px solid #fde68a;">
         <svg class="w-3.5 h-3.5 shrink-0" style="color:#FFAB00;" fill="currentColor" viewBox="0 0 20 20">
@@ -235,7 +235,7 @@
         <p class="text-xs flex-1" style="color:#92400e;">กรุณาเลือก CNGroup ก่อนสแกน</p>
         <button @click="toggleCNGroupPanel" class="text-xs font-semibold underline underline-offset-2" style="color:#92400e;">เลือก</button>
       </div>
-      <div v-if="!authStore.isRecheckMode && !isReady"
+      <div v-if="setupWarnings.stationRequired"
         class="flex-1 min-w-[260px] flex items-center gap-2 px-3 py-2 rounded-xl"
         style="background:#fffbeb; border:1px solid #fde68a;">
         <svg class="w-3.5 h-3.5 shrink-0" style="color:#FFAB00;" fill="currentColor" viewBox="0 0 20 20">
@@ -244,7 +244,7 @@
         <p class="text-xs flex-1" style="color:#92400e;">กรุณาเลือกจุดตรวจก่อนสแกน</p>
         <button @click="toggleStationPanel" class="text-xs font-semibold underline underline-offset-2" style="color:#92400e;">เลือก</button>
       </div>
-      <div v-if="authStore.isRecheckMode && !authStore.hasStations"
+      <div v-if="setupWarnings.stationHint"
         class="flex-1 min-w-[260px] flex items-center gap-2 px-3 py-2 rounded-xl"
         style="background:#fafafa; border:1px solid rgba(9,9,11,0.08);">
         <svg class="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="currentColor" viewBox="0 0 20 20">
@@ -702,6 +702,7 @@ import { useLogStore } from '../stores/log'
 import { useRecheckStore } from '../stores/recheck'
 import { buildSummaryView } from '../utils/recheckSummary'
 import { filterStations } from '../utils/stationFilter'
+import { getSetupWarnings } from '../utils/setupWarnings'
 import PickerPopover from '../components/PickerPopover.vue'
 import LogPanel from '../components/LogPanel.vue'
 import { useMediaQuery } from '../composables/useMediaQuery'
@@ -790,11 +791,19 @@ watch(() => authStore.selectedCNGroup?.id, (id) => {
   }
 })
 
-const isReady = computed(() =>
-  authStore.isRecheckMode
-    ? authStore.hasCNGroup
-    : (authStore.scanInputMode === 'auto' || authStore.hasStations) && authStore.hasCNGroup
-)
+// คำเตือน "ยังไม่ได้เลือก…" ใต้แถบบน
+const setupWarnings = computed(() => getSetupWarnings({
+  isRecheckMode: authStore.isRecheckMode,
+  hasCNGroup: authStore.hasCNGroup,
+  hasStations: authStore.hasStations,
+  scanInputMode: authStore.scanInputMode
+}))
+
+// เปลี่ยนโหมด → ล้าง log ของโหมดเก่า (กันปนกัน) แล้วบอกว่าเริ่มนับจากตอนไหน
+watch(() => authStore.workflowMode, (mode, prev) => {
+  if (mode && mode !== prev) logStore.startSession(`เปลี่ยนเป็นโหมด ${mode === 'recheck' ? 'Lab Recheck' : 'Checkpoint'}`)
+})
+
 
 const showStationSelect = ref(false)
 const showCNGroupSelect = ref(false)
