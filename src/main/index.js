@@ -9,6 +9,7 @@ const { showNotification } = require('./notifier')
 const { saveConfig, clearConfig, getStationIds, getCnGroupId, getScanInputMode, getWorkflowMode } = require('./store')
 const { playSound } = require('./sound')
 const { recheckWithRetry } = require('./recheck-retry')
+const { createScanDeduper } = require('./scan-dedupe')
 const { recheckErrorMessage } = require('./recheck-message')
 const { attachTiming } = require('./request-timing')
 const { getMergedConfig, isSoundEnabled, getApiBaseUrl, getWebBaseUrl } = require('./config')
@@ -218,8 +219,7 @@ function notifyRecheckError(message) {
 // Scanner Handler
 // ==========================================
 
-let lastScanBarcode = ''
-let lastScanTime = 0
+const scanDeduper = createScanDeduper(1000)
 let isScanPaused = false
 
 ipcMain.handle('scan:setPaused', (_, paused) => {
@@ -286,17 +286,16 @@ async function handleRecheckScan(barcode) {
   }
 }
 
-async function handleScan(barcode) {
+async function handleScan(barcode, { manual = false } = {}) {
   // ออกจาก koffi hook callback context ก่อน เพื่อให้ Electron API ทำงานได้ปลอดภัย
   await new Promise(resolve => setImmediate(resolve))
 
   if (isScanPaused) return
 
   // ป้องกัน double scan (global + renderer ทำงานพร้อมกัน)
-  const now = Date.now()
-  if (barcode === lastScanBarcode && now - lastScanTime < 1000) return
-  lastScanBarcode = barcode
-  lastScanTime = now
+  if (!scanDeduper.accept(barcode)) return
+  // log เฉพาะครั้งที่ผ่านตัวกันซ้ำ (เดิม log ก่อน เลยขึ้นซ้ำเมื่อยิงใส่หน้าต่างแอป)
+  if (manual) sendLog('info', `Manual scan: "${barcode}"`)
 
   if (getWorkflowMode() === 'recheck') {
     return handleRecheckScan(barcode)
@@ -640,8 +639,7 @@ ipcMain.handle('sound:play', (event, name) => {
 
 ipcMain.handle('scan:test', async (event, barcode) => {
   // console.log(`🧪 Test scan triggered from UI: "${barcode}"`)
-  sendLog('info', `Manual scan: "${barcode}"`)
-  await handleScan(barcode)
+  await handleScan(barcode, { manual: true })
   return { success: true }
 })
 
