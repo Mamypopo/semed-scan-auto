@@ -10,153 +10,194 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    font-family: 'Segoe UI', 'Sarabun', sans-serif;
+    /* CSP ห้ามฟอนต์เว็บ — ใช้ฟอนต์ในเครื่อง (Leelawadee UI = ไทยของ Windows) */
+    font-family: 'Segoe UI', 'Leelawadee UI', Tahoma, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap {
-    padding: 6px 8px 6px 6px;
-    height: 100%;
-    display: flex;
-    align-items: stretch;
-  }
+  .wrap { padding: 8px 10px 8px 8px; height: 100%; display: flex; }
+
   .card {
+    --tone: #22c55e;
+    --tone-soft: #f0fdf4;
     flex: 1;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    position: relative;
+    background: #fff;
+    border: 1px solid rgba(9, 9, 11, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.28), 0 2px 6px rgba(9, 9, 11, 0.08);
     overflow: hidden;
-    animation: slideIn 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    animation: slideIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  .card.warning { --tone: #f59e0b; --tone-soft: #fffbeb; }
+  .card.error   { --tone: #ef4444; --tone-soft: #fef2f2; }
+
   @keyframes slideIn {
-    from { transform: translateX(115%); opacity: 0; }
+    from { transform: translateX(24px); opacity: 0; }
     to   { transform: translateX(0);    opacity: 1; }
   }
-  .accent {
-    width: 3px;
-    align-self: stretch;
-    border-radius: 3px;
+
+  /* แถบสถานะเต็มความสูง — เห็นสีจากหางตาได้ทันที */
+  .strip {
+    width: 44px;
     flex-shrink: 0;
-  }
-  .icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    background: var(--tone);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
   }
-  .content { flex: 1; min-width: 0; }
+  .strip svg { width: 22px; height: 22px; color: #fff; }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 30px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
   .title {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #09090b;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--tone);
+    filter: brightness(0.82);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .body {
-    font-size: 11px;
-    color: #71717a;
-    margin-top: 2px;
-    line-height: 1.5;
+  .line {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    min-width: 0;
+    font-size: 11.5px;
+    line-height: 1.35;
   }
-  .progress {
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 3px;
-    border-radius: 0 0 14px 14px;
+  .label { color: #a1a1aa; flex-shrink: 0; }
+  .value {
+    color: #3f3f46;
+    font-weight: 500;
+    min-width: 0;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .progress-fill {
-    height: 100%;
-    width: 100%;
-    animation: shrink linear forwards;
-    animation-duration: var(--duration, 5s);
+  /* บรรทัดผู้ป่วย = สิ่งที่ต้องเช็คแวบเดียว */
+  .line.primary .label { display: none; }
+  .line.primary .value { font-size: 14.5px; font-weight: 700; color: #09090b; }
+  /* ข้อความธรรมดา (เช่น error) ขึ้นได้ 3 บรรทัด — คำแนะนำมักอยู่ท้ายข้อความ */
+  .plain {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #3f3f46;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
   }
-  @keyframes shrink {
-    from { width: 100%; }
-    to   { width: 0%;   }
-  }
+
   .close-btn {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 18px;
-    height: 18px;
+    top: 7px;
+    right: 7px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     border: none;
-    background: rgba(9,9,11,0.06);
-    color: #71717a;
-    font-size: 12px;
-    line-height: 1;
+    background: transparent;
+    color: #a1a1aa;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    padding: 0;
-    flex-shrink: 0;
   }
-  .close-btn:hover {
-    background: rgba(9,9,11,0.12);
-    color: #09090b;
+  .close-btn:hover { background: rgba(9, 9, 11, 0.06); color: #09090b; }
+  .close-btn svg { width: 11px; height: 11px; }
+
+  .progress {
+    position: absolute;
+    left: 44px; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--tone-soft);
   }
+  .progress-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--tone);
+    opacity: 0.55;
+    animation: shrink linear forwards;
+    animation-duration: var(--duration, 1500ms);
+  }
+  @keyframes shrink { from { width: 100%; } to { width: 0%; } }
 
-  .success .accent        { background: #22c55e; }
-  .success .icon          { background: #dcfce7; }
-  .success .progress-fill { background: #22c55e; }
-
-  .error .accent          { background: #ef4444; }
-  .error .icon            { background: #fee2e2; }
-  .error .progress-fill   { background: #ef4444; }
-
-  .warning .accent        { background: #f59e0b; }
-  .warning .icon          { background: #fef3c7; }
-  .warning .progress-fill { background: #f59e0b; }
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation: none; }
+    .progress-fill { animation: none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card" id="card">
-    <div class="accent"></div>
-    <div class="icon" id="icon"></div>
+  <div class="card" id="card" role="status">
+    <div class="strip" id="strip" aria-hidden="true"></div>
     <div class="content">
       <div class="title" id="titleEl"></div>
-      <div class="body"  id="bodyEl"></div>
+      <div id="bodyEl"></div>
     </div>
-    <button type="button" class="close-btn" id="closeBtn" title="ปิด">✕</button>
+    <button type="button" class="close-btn" id="closeBtn" title="ปิด" aria-label="ปิด">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
     <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
   </div>
 </div>
+<script src="toast-format.js"></script>
 <script>
   const p = new URLSearchParams(location.search)
-  const type     = p.get('type')     || 'success'
-  const title    = p.get('title')    || ''
-  const body     = p.get('body')     || ''
-  const duration = parseInt(p.get('duration')) || 5000
+  const type     = ['success', 'warning', 'error'].includes(p.get('type')) ? p.get('type') : 'success'
+  const title    = p.get('title') || ''
+  const body     = p.get('body')  || ''
+  const duration = parseInt(p.get('duration')) || 1500
 
-  document.getElementById('card').classList.add(type)
+  const ICONS = {
+    success: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    warning: '<path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.5"/><path d="M4 20v-4.5h4.5"/>',
+    error:   '<path d="M7 7l10 10M17 7L7 17"/>'
+  }
+
+  const card = document.getElementById('card')
+  card.classList.add(type)
+  document.getElementById('strip').innerHTML =
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[type]}</svg>`
   document.getElementById('progressFill').style.setProperty('--duration', `${duration}ms`)
   document.getElementById('closeBtn').addEventListener('click', () => window.close())
 
-  const icons = { success: '✅', error: '❌', warning: '🔁' }
-  document.getElementById('icon').textContent = icons[type] || '📢'
-  document.getElementById('titleEl').textContent = title
+  const fmt = window.ToastFormat
+  document.getElementById('titleEl').textContent = fmt ? fmt.stripLeadingEmoji(title) : title
 
   const bodyEl = document.getElementById('bodyEl')
-  if (body) {
-    body.split('\n').forEach((line, i) => {
-      if (i > 0) bodyEl.appendChild(document.createElement('br'))
-      bodyEl.appendChild(document.createTextNode(line))
-    })
-  } else {
-    bodyEl.style.display = 'none'
+  const lines = fmt ? fmt.parseBodyLines(body) : body.split('\n').filter(Boolean).map(v => ({ label: null, value: v, primary: false }))
+  if (lines.length === 0) bodyEl.style.display = 'none'
+  for (const l of lines) {
+    if (l.label === null) {
+      const el = document.createElement('div')
+      el.className = 'plain'
+      el.textContent = l.value
+      bodyEl.appendChild(el)
+      continue
+    }
+    const row = document.createElement('div')
+    row.className = l.primary ? 'line primary' : 'line'
+    const lab = document.createElement('span')
+    lab.className = 'label'
+    lab.textContent = l.label
+    const val = document.createElement('span')
+    val.className = 'value'
+    val.textContent = l.value
+    val.title = l.value
+    row.append(lab, val)
+    bodyEl.appendChild(row)
   }
 </script>
 </body>
