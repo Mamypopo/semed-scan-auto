@@ -26,217 +26,232 @@
 
     <template v-else>
 
-    <!-- Mode indicator + switch -->
-    <div class="flex items-center justify-between px-1">
-      <span class="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
-        โหมด:
-        <span :style="authStore.isRecheckMode ? 'color:#15803d;' : 'color:#4338ca;'">
-          {{ authStore.isRecheckMode ? 'Lab Recheck' : 'Checkpoint' }}
-        </span>
-      </span>
-      <button @click="confirmChangeWorkflowMode" class="text-[11px] text-zinc-400 hover:text-zinc-600 underline underline-offset-2">เปลี่ยนโหมด</button>
-    </div>
-
-    <!-- CNGroup bar -->
-    <div class="flex items-center gap-2">
-      <div class="flex-1 flex flex-wrap gap-1.5 min-h-[28px] items-center">
-        <template v-if="authStore.selectedCNGroup && !showCNGroupSelect">
-          <span class="badge-primary">
-            <span class="w-1.5 h-1.5 rounded-full" style="background:#22c55e;"></span>
-            {{ cnGroupName(authStore.selectedCNGroup) }}
+    <!-- แถบบน: โหมด + เลือก CNGroup + เลือกจุดตรวจ (กล่องเลือกลอยทับ ไม่ดันเนื้อหา) -->
+    <div class="card !py-2.5 flex flex-wrap items-start gap-x-4 gap-y-2">
+      <!-- Mode indicator + switch -->
+      <div class="flex items-center gap-2 min-h-[30px]">
+        <span class="text-[11px] font-medium text-zinc-400">
+          โหมด
+          <span class="font-semibold" :style="authStore.isRecheckMode ? 'color:#15803d;' : 'color:#4338ca;'">
+            {{ authStore.isRecheckMode ? 'Lab Recheck' : 'Checkpoint' }}
           </span>
-        </template>
-        <span v-else-if="!showCNGroupSelect" class="text-xs text-zinc-400">ยังไม่ได้เลือก CNGroup</span>
-      </div>
-
-      <button
-        @click="toggleCNGroupPanel"
-        class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
-        :class="showCNGroupSelect ? 'text-emerald-700' : 'bg-white text-zinc-500 hover:text-zinc-800'"
-        :style="showCNGroupSelect
-          ? 'background:#ecfdf5; border:1px solid #a7f3d0;'
-          : 'border:1px solid rgba(9,9,11,0.08); box-shadow:0 1px 2px rgba(9,9,11,0.04);'"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 3c0-1.1-.9-2-2-2M3 15c0-1.1.9-2 2-2"/>
-        </svg>
-        CNGroup
-        <span v-if="authStore.selectedCNGroup"
-          class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold"
-          style="background:#22c55e;">
-          ✓
         </span>
-      </button>
-    </div>
-
-    <!-- CNGroup select panel -->
-    <div v-if="showCNGroupSelect" class="card animate-in">
-      <div class="flex items-center justify-between mb-3">
-        <p class="text-sm font-semibold text-[#09090b]">เลือก CNGroup</p>
-        <span class="text-xs text-zinc-400">{{ authStore.selectedCNGroup ? cnGroupName(authStore.selectedCNGroup) : '' }}</span>
+        <button @click="confirmChangeWorkflowMode" class="text-[11px] text-zinc-400 hover:text-zinc-600 underline underline-offset-2">เปลี่ยนโหมด</button>
       </div>
 
-      <div class="relative mb-2">
-        <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none"
-          fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input
-          v-model="cnGroupSearch"
-          type="text"
-          placeholder="ค้นหา CNGroup..."
-          class="input w-full text-xs py-1.5 pl-8 pr-3"
-          @input="onCNGroupSearch"
-        />
-      </div>
-
-      <div v-if="isLoadingCNGroups" class="flex justify-center py-5">
-        <div class="w-5 h-5 border-2 border-zinc-100 border-t-emerald-500 rounded-full animate-spin"></div>
-      </div>
-      <div v-else-if="cnGroups.length === 0" class="text-center py-5 text-zinc-400 text-xs">ไม่พบ CNGroup</div>
-      <div v-else class="space-y-0.5 max-h-52 overflow-y-auto -mx-1 px-1">
-        <div
-          v-for="group in cnGroups" :key="group.id"
-          @click="selectCNGroup(group)"
-          class="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none"
-          :class="authStore.selectedCNGroup?.id === group.id
-            ? 'text-[#09090b]'
-            : 'hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900'"
-          :style="authStore.selectedCNGroup?.id === group.id ? 'background:#ecfdf5;' : ''"
-        >
-          <div class="w-4 h-4 rounded-full shrink-0 transition-all box-border"
-            :class="authStore.selectedCNGroup?.id === group.id ? '' : 'border-2 border-zinc-300'"
-            :style="authStore.selectedCNGroup?.id === group.id ? 'border:5px solid #10b981; background:#fff;' : ''">
+      <!-- CNGroup picker -->
+      <PickerPopover v-model:open="showCNGroupSelect" label="เลือก CNGroup" class="flex-1 min-w-[220px]">
+        <template #trigger="{ open, toggle }">
+          <div class="flex items-center gap-2">
+            <button
+              data-picker-trigger
+              @click="toggle(); if (!open) onOpenCNGroupPicker()"
+              :aria-expanded="open"
+              aria-haspopup="listbox"
+              class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
+              :class="open ? 'text-emerald-700' : 'bg-white text-zinc-500 hover:text-zinc-800'"
+              :style="open
+                ? 'background:#ecfdf5; border:1px solid #a7f3d0;'
+                : 'border:1px solid rgba(9,9,11,0.08); box-shadow:0 1px 2px rgba(9,9,11,0.04);'"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 3c0-1.1-.9-2-2-2M3 15c0-1.1.9-2 2-2"/>
+              </svg>
+              CNGroup
+              <span v-if="authStore.selectedCNGroup"
+                class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold"
+                style="background:#22c55e;">
+                ✓
+              </span>
+              <svg class="w-3 h-3 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="flex-1 flex flex-wrap gap-1.5 min-h-[28px] items-center min-w-0">
+              <span v-if="authStore.selectedCNGroup" class="badge-primary">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:#22c55e;"></span>
+                {{ cnGroupName(authStore.selectedCNGroup) }}
+              </span>
+              <span v-else class="text-xs text-zinc-400">ยังไม่ได้เลือก CNGroup</span>
+            </div>
           </div>
-          <p class="flex-1 text-sm truncate">{{ group.name }}</p>
-          <span v-if="group.code" class="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-100 text-zinc-400 border border-zinc-200">{{ group.code }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Warning: no cngroup -->
-    <div v-if="!showCNGroupSelect && !authStore.hasCNGroup"
-      class="flex items-center gap-2 px-3 py-2 rounded-xl"
-      style="background:#fffbeb; border:1px solid #fde68a;">
-      <svg class="w-3.5 h-3.5 shrink-0" style="color:#FFAB00;" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-      </svg>
-      <p class="text-xs flex-1" style="color:#92400e;">กรุณาเลือก CNGroup ก่อนสแกน</p>
-      <button @click="toggleCNGroupPanel" class="text-xs font-semibold underline underline-offset-2" style="color:#92400e;">เลือก</button>
-    </div>
-
-    <!-- Station bar -->
-    <div class="flex items-center gap-2">
-      <div class="flex-1 flex flex-wrap gap-1.5 min-h-[28px] items-center">
-        <template v-if="authStore.selectedStations.length > 0 && !showStationSelect">
-          <span v-for="s in authStore.selectedStations" :key="s.id" class="badge-primary">
-            <span class="w-1.5 h-1.5 rounded-full" style="background:#696CFF;"></span>
-            {{ stationName(s) }}
-          </span>
         </template>
-        <span v-else-if="!showStationSelect" class="text-xs text-zinc-400">ยังไม่ได้เลือกจุดตรวจ</span>
-      </div>
 
-      <button
-        @click="toggleStationPanel"
-        class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
-        :class="showStationSelect ? 'text-indigo-700' : 'bg-white text-zinc-500 hover:text-zinc-800'"
-        :style="showStationSelect
-          ? 'background:#eef2ff; border:1px solid #c7d2fe;'
-          : 'border:1px solid rgba(9,9,11,0.08); box-shadow:0 1px 2px rgba(9,9,11,0.04);'"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        จุดตรวจ
-        <span v-if="authStore.selectedStations.length > 0"
-          class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold"
-          style="background:#696CFF;">
-          {{ authStore.selectedStations.length }}
-        </span>
-      </button>
-    </div>
-
-    <!-- Station select panel -->
-    <div v-if="showStationSelect" class="card animate-in">
-      <div class="flex items-center justify-between mb-3">
-        <p class="text-sm font-semibold text-[#09090b]">เลือกจุดตรวจ</p>
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-zinc-400">
-            {{ authStore.selectedStations.length > 0 ? `เลือก ${authStore.selectedStations.length} จุด` : '' }}
-          </span>
-          <button v-if="authStore.selectedStations.length > 0"
-            @click="authStore.clearStations()"
-            class="text-[11px] font-medium transition-colors px-2 py-0.5 rounded-lg"
-            style="color:#ef4444; background:#fff5f5; border:1px solid #fecaca;">
-            ล้างทั้งหมด
-          </button>
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-sm font-semibold text-[#09090b]">เลือก CNGroup</p>
+          <span class="text-xs text-zinc-400">{{ authStore.selectedCNGroup ? cnGroupName(authStore.selectedCNGroup) : '' }}</span>
         </div>
-      </div>
-
-      <div class="relative mb-2">
-        <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none"
-          fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input
-          v-model="stationSearch"
-          type="text"
-          placeholder="ค้นหาจุดตรวจ..."
-          class="input w-full text-xs py-1.5 pl-8 pr-3"
-          @input="onStationSearch"
-        />
-      </div>
-
-      <div v-if="isLoadingStations" class="flex justify-center py-5">
-        <div class="w-5 h-5 border-2 border-zinc-100 border-t-[#696CFF] rounded-full animate-spin"></div>
-      </div>
-      <div v-else-if="stations.length === 0" class="text-center py-5 text-zinc-400 text-xs">ไม่พบจุดตรวจ</div>
-      <div v-else class="space-y-0.5 max-h-52 overflow-y-auto -mx-1 px-1">
-        <div
-          v-for="station in stations" :key="station.id"
-          @click="authStore.toggleStation(station)"
-          class="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none"
-          :class="authStore.isStationSelected(station.id)
-            ? 'text-[#09090b]'
-            : 'hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900'"
-          :style="authStore.isStationSelected(station.id) ? 'background:#eef2ff;' : ''"
-        >
-          <div class="w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-all"
-            :class="authStore.isStationSelected(station.id) ? 'border-[#696CFF]' : 'border-zinc-300'"
-            :style="authStore.isStationSelected(station.id) ? 'background:#696CFF;' : ''">
-            <svg v-if="authStore.isStationSelected(station.id)" class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          <div class="relative mb-2">
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
+            <input
+              v-model="cnGroupSearch"
+              type="text"
+              placeholder="ค้นหา CNGroup..."
+              class="input w-full text-xs py-1.5 pl-8 pr-3"
+              @input="onCNGroupSearch"
+            />
           </div>
-          <p class="flex-1 text-sm truncate">{{ station.name }}</p>
-          <span class="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-100 text-zinc-400 border border-zinc-200">#{{ station.id }}</span>
-          <span v-if="station.isSpecial" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] bg-amber-50 text-amber-600 border border-amber-100">พิเศษ</span>
-        </div>
+
+          <div v-if="isLoadingCNGroups" class="flex justify-center py-5">
+            <div class="w-5 h-5 border-2 border-zinc-100 border-t-emerald-500 rounded-full animate-spin"></div>
+          </div>
+          <div v-else-if="cnGroups.length === 0" class="text-center py-5 text-zinc-400 text-xs">ไม่พบ CNGroup</div>
+          <div v-else class="space-y-0.5 max-h-52 overflow-y-auto -mx-1 px-1">
+            <div
+              v-for="group in cnGroups" :key="group.id"
+              @click="selectCNGroup(group)"
+              class="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none"
+              :class="authStore.selectedCNGroup?.id === group.id
+                ? 'text-[#09090b]'
+                : 'hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900'"
+              :style="authStore.selectedCNGroup?.id === group.id ? 'background:#ecfdf5;' : ''"
+            >
+              <div class="w-4 h-4 rounded-full shrink-0 transition-all box-border"
+                :class="authStore.selectedCNGroup?.id === group.id ? '' : 'border-2 border-zinc-300'"
+                :style="authStore.selectedCNGroup?.id === group.id ? 'border:5px solid #10b981; background:#fff;' : ''">
+              </div>
+              <p class="flex-1 text-sm truncate">{{ group.name }}</p>
+              <span v-if="group.code" class="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-100 text-zinc-400 border border-zinc-200">{{ group.code }}</span>
+            </div>
+          </div>
+      </PickerPopover>
+
+      <!-- Station picker -->
+      <PickerPopover v-model:open="showStationSelect" label="เลือกจุดตรวจ" class="flex-1 min-w-[220px]">
+        <template #trigger="{ open, toggle }">
+          <div class="flex items-center gap-2">
+            <button
+              data-picker-trigger
+              @click="toggle(); if (!open) onOpenStationPicker()"
+              :aria-expanded="open"
+              aria-haspopup="listbox"
+              class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all"
+              :class="open ? 'text-indigo-700' : 'bg-white text-zinc-500 hover:text-zinc-800'"
+              :style="open
+                ? 'background:#eef2ff; border:1px solid #c7d2fe;'
+                : 'border:1px solid rgba(9,9,11,0.08); box-shadow:0 1px 2px rgba(9,9,11,0.04);'"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              จุดตรวจ
+              <span v-if="authStore.selectedStations.length > 0"
+                class="w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold"
+                style="background:#696CFF;">
+                {{ authStore.selectedStations.length }}
+              </span>
+              <svg class="w-3 h-3 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <div class="flex-1 flex flex-wrap gap-1.5 min-h-[28px] items-center min-w-0">
+              <template v-if="authStore.selectedStations.length > 0">
+                <span v-for="s in authStore.selectedStations" :key="s.id" class="badge-primary">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:#696CFF;"></span>
+                  {{ stationName(s) }}
+                </span>
+              </template>
+              <span v-else class="text-xs text-zinc-400">ยังไม่ได้เลือกจุดตรวจ</span>
+            </div>
+          </div>
+        </template>
+
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-sm font-semibold text-[#09090b]">เลือกจุดตรวจ</p>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-zinc-400">
+                {{ authStore.selectedStations.length > 0 ? `เลือก ${authStore.selectedStations.length} จุด` : '' }}
+              </span>
+              <button v-if="authStore.selectedStations.length > 0"
+                @click="authStore.clearStations()"
+                class="text-[11px] font-medium transition-colors px-2 py-0.5 rounded-lg"
+                style="color:#ef4444; background:#fff5f5; border:1px solid #fecaca;">
+                ล้างทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <div class="relative mb-2">
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              v-model="stationSearch"
+              type="text"
+              placeholder="ค้นหาจุดตรวจ..."
+              class="input w-full text-xs py-1.5 pl-8 pr-3"
+              @input="onStationSearch"
+            />
+          </div>
+
+          <div v-if="isLoadingStations" class="flex justify-center py-5">
+            <div class="w-5 h-5 border-2 border-zinc-100 border-t-[#696CFF] rounded-full animate-spin"></div>
+          </div>
+          <div v-else-if="stations.length === 0" class="text-center py-5 text-zinc-400 text-xs">ไม่พบจุดตรวจ</div>
+          <div v-else class="space-y-0.5 max-h-52 overflow-y-auto -mx-1 px-1">
+            <div
+              v-for="station in stations" :key="station.id"
+              @click="authStore.toggleStation(station)"
+              class="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-all select-none"
+              :class="authStore.isStationSelected(station.id)
+                ? 'text-[#09090b]'
+                : 'hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900'"
+              :style="authStore.isStationSelected(station.id) ? 'background:#eef2ff;' : ''"
+            >
+              <div class="w-4 h-4 rounded-md border-2 shrink-0 flex items-center justify-center transition-all"
+                :class="authStore.isStationSelected(station.id) ? 'border-[#696CFF]' : 'border-zinc-300'"
+                :style="authStore.isStationSelected(station.id) ? 'background:#696CFF;' : ''">
+                <svg v-if="authStore.isStationSelected(station.id)" class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <p class="flex-1 text-sm truncate">{{ station.name }}</p>
+              <span class="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-100 text-zinc-400 border border-zinc-200">#{{ station.id }}</span>
+              <span v-if="station.isSpecial" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] bg-amber-50 text-amber-600 border border-amber-100">พิเศษ</span>
+            </div>
+          </div>
+
+        <template #footer="{ close }">
+          <button @click="close()" class="btn-primary !w-auto !py-1.5 !px-5 text-xs">เสร็จ</button>
+        </template>
+      </PickerPopover>
+    </div>
+
+    <!-- คำเตือน (แถวเดียวกันเมื่อกว้างพอ) -->
+    <div v-if="!authStore.hasCNGroup || (!authStore.isRecheckMode && !isReady) || (authStore.isRecheckMode && !authStore.hasStations)"
+      class="flex flex-wrap gap-2">
+      <div v-if="!authStore.hasCNGroup"
+        class="flex-1 min-w-[260px] flex items-center gap-2 px-3 py-2 rounded-xl"
+        style="background:#fffbeb; border:1px solid #fde68a;">
+        <svg class="w-3.5 h-3.5 shrink-0" style="color:#FFAB00;" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <p class="text-xs flex-1" style="color:#92400e;">กรุณาเลือก CNGroup ก่อนสแกน</p>
+        <button @click="toggleCNGroupPanel" class="text-xs font-semibold underline underline-offset-2" style="color:#92400e;">เลือก</button>
       </div>
-    </div>
-
-    <!-- Warning: no station (checkpoint mode — บังคับ) -->
-    <div v-if="!authStore.isRecheckMode && !showStationSelect && !isReady"
-      class="flex items-center gap-2 px-3 py-2 rounded-xl"
-      style="background:#fffbeb; border:1px solid #fde68a;">
-      <svg class="w-3.5 h-3.5 shrink-0" style="color:#FFAB00;" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-      </svg>
-      <p class="text-xs flex-1" style="color:#92400e;">กรุณาเลือกจุดตรวจก่อนสแกน</p>
-      <button @click="toggleStationPanel" class="text-xs font-semibold underline underline-offset-2" style="color:#92400e;">เลือก</button>
-    </div>
-
-    <!-- Hint: no station (recheck mode — ไม่บังคับ แค่เตือนเฉยๆ) -->
-    <div v-if="authStore.isRecheckMode && !showStationSelect && !authStore.hasStations"
-      class="flex items-center gap-2 px-3 py-2 rounded-xl"
-      style="background:#fafafa; border:1px solid rgba(9,9,11,0.08);">
-      <svg class="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-      </svg>
-      <p class="text-xs flex-1 text-zinc-500">ยังไม่ได้เลือกจุดตรวจ — ไม่บังคับ แต่ช่วยกันสแกนผิดจุดได้ถ้าเลือกไว้</p>
-      <button @click="toggleStationPanel" class="text-xs font-semibold underline underline-offset-2 text-zinc-500">เลือก</button>
+      <div v-if="!authStore.isRecheckMode && !isReady"
+        class="flex-1 min-w-[260px] flex items-center gap-2 px-3 py-2 rounded-xl"
+        style="background:#fffbeb; border:1px solid #fde68a;">
+        <svg class="w-3.5 h-3.5 shrink-0" style="color:#FFAB00;" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <p class="text-xs flex-1" style="color:#92400e;">กรุณาเลือกจุดตรวจก่อนสแกน</p>
+        <button @click="toggleStationPanel" class="text-xs font-semibold underline underline-offset-2" style="color:#92400e;">เลือก</button>
+      </div>
+      <div v-if="authStore.isRecheckMode && !authStore.hasStations"
+        class="flex-1 min-w-[260px] flex items-center gap-2 px-3 py-2 rounded-xl"
+        style="background:#fafafa; border:1px solid rgba(9,9,11,0.08);">
+        <svg class="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+        </svg>
+        <p class="text-xs flex-1 text-zinc-500">ยังไม่ได้เลือกจุดตรวจ — ไม่บังคับ แต่ช่วยกันสแกนผิดจุดได้ถ้าเลือกไว้</p>
+        <button @click="toggleStationPanel" class="text-xs font-semibold underline underline-offset-2 text-zinc-500">เลือก</button>
+      </div>
     </div>
 
     <template v-if="!authStore.isRecheckMode">
@@ -796,6 +811,7 @@ import { useLogStore } from '../stores/log'
 import { useRecheckStore } from '../stores/recheck'
 import { buildSummaryView } from '../utils/recheckSummary'
 import { filterStations } from '../utils/stationFilter'
+import PickerPopover from '../components/PickerPopover.vue'
 
 const authStore = useAuthStore()
 const scannerStore = useScannerStore()
@@ -928,9 +944,21 @@ function onCNGroupSearch() {
   cnGroupSearchTimer = setTimeout(() => loadCNGroups(cnGroupSearch.value), 300)
 }
 
+// เปิดกล่องเลือกได้ทีละอัน + โหลดรายการครั้งแรกตอนเปิด
+function onOpenCNGroupPicker() {
+  showStationSelect.value = false
+  if (cnGroups.value.length === 0) loadCNGroups()
+}
+
+function onOpenStationPicker() {
+  showCNGroupSelect.value = false
+  if (stations.value.length === 0) loadStations()
+}
+
+// ใช้กับลิงก์ "เลือก" ในคำเตือน
 function toggleCNGroupPanel() {
   showCNGroupSelect.value = !showCNGroupSelect.value
-  if (showCNGroupSelect.value && cnGroups.value.length === 0) loadCNGroups()
+  if (showCNGroupSelect.value) onOpenCNGroupPicker()
 }
 
 async function selectCNGroup(group) {
@@ -1026,7 +1054,7 @@ function onStationSearch() {
 
 function toggleStationPanel() {
   showStationSelect.value = !showStationSelect.value
-  if (showStationSelect.value && stations.value.length === 0) loadStations()
+  if (showStationSelect.value) onOpenStationPicker()
 }
 
 async function lookupPatient() {
