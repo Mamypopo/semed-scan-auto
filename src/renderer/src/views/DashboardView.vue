@@ -1,8 +1,8 @@
 <template>
-  <div class="space-y-3 pb-6">
+  <div class="space-y-3 pb-6 min-[900px]:pb-0 min-[900px]:h-[calc(100vh-5rem)] min-[900px]:flex min-[900px]:flex-col">
 
     <!-- Workflow mode gate -->
-    <div v-if="!authStore.hasWorkflowMode" class="card text-center py-8">
+    <div v-if="!authStore.hasWorkflowMode" class="card text-center py-8 max-w-lg w-full mx-auto">
       <div class="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center" style="background:#eef2ff;">
         <svg class="w-6 h-6" style="color:#696CFF;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m0 6h4m-4 4h4m-9 1h.01M12 12h.01"/>
@@ -42,7 +42,7 @@
       <!-- CNGroup picker -->
       <PickerPopover v-model:open="showCNGroupSelect" label="เลือก CNGroup" class="flex-1 min-w-[220px]">
         <template #trigger="{ open, toggle }">
-          <div class="flex items-center gap-2">
+          <div class="flex items-start gap-2">
             <button
               data-picker-trigger
               @click="toggle(); if (!open) onOpenCNGroupPicker()"
@@ -122,7 +122,7 @@
       <!-- Station picker -->
       <PickerPopover v-model:open="showStationSelect" label="เลือกจุดตรวจ" class="flex-1 min-w-[220px]">
         <template #trigger="{ open, toggle }">
-          <div class="flex items-center gap-2">
+          <div class="flex items-start gap-2">
             <button
               data-picker-trigger
               @click="toggle(); if (!open) onOpenStationPicker()"
@@ -254,549 +254,483 @@
       </div>
     </div>
 
-    <template v-if="!authStore.isRecheckMode">
-
-    <!-- Scanner Status -->
-    <div
-      class="relative overflow-hidden rounded-2xl p-4 transition-all duration-500"
-      :style="isReady
-        ? 'background:linear-gradient(135deg,#696CFF 0%,#5558e3 100%); border:1px solid rgba(105,108,255,0.3); box-shadow:0 4px 20px -6px rgba(105,108,255,0.55),0 1px 3px rgba(9,9,11,0.08);'
-        : 'background:#fff; border:1px solid rgba(9,9,11,0.07); box-shadow:0 1px 2px rgba(9,9,11,0.04),0 4px 12px -4px rgba(9,9,11,0.06);'"
-    >
-      <div v-if="isReady" class="absolute -top-8 -right-8 w-32 h-32 rounded-full pointer-events-none" style="background:rgba(255,255,255,0.08);"></div>
-      <div v-if="isReady" class="absolute top-2 right-10 w-16 h-16 rounded-full pointer-events-none" style="background:rgba(255,255,255,0.05);"></div>
-
-      <div class="relative flex items-center gap-4">
+    <!-- Checkpoint: แคบ = คอลัมน์เดียวลำดับเดิม (order-*) / กว้าง ≥900px = ซ้าย (ทำ/ดูผล) + ขวา (ประวัติ+log) -->
+    <div v-if="!authStore.isRecheckMode" class="flex flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-12 min-[900px]:flex-1 min-[900px]:min-h-0">
+      <div class="contents min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-3 min-[900px]:col-span-5 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:pr-1 min-[900px]:pb-1">
+        <!-- Scanner Status -->
         <div
-          class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-500"
-          :style="isReady ? 'background:rgba(255,255,255,0.15);' : 'background:#f4f4f6;'"
-        >
-          <svg class="w-7 h-7 transition-colors" :class="isReady ? 'text-white' : 'text-zinc-400'"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-          </svg>
-        </div>
-
-        <div class="flex-1">
-          <p class="font-semibold text-sm" :class="isReady ? 'text-white' : 'text-[#09090b]'">
-            {{ isReady ? 'พร้อมรับการสแกน' : 'ยังไม่พร้อม' }}
-          </p>
-          <p class="text-xs mt-0.5" :class="isReady ? 'text-indigo-200/80' : 'text-zinc-400'">
-            {{ isReady ? 'สแกนบาร์โค้ดผู้ป่วยได้เลย' : 'เลือกจุดตรวจก่อน' }}
-          </p>
-        </div>
-
-        <div
-          class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium"
+          class="order-1 relative overflow-hidden rounded-2xl p-4 transition-all duration-500"
           :style="isReady
-            ? 'background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.2); color:#fff;'
-            : 'background:#f4f4f6; border:1px solid rgba(9,9,11,0.08); color:#71717a;'"
+            ? 'background:linear-gradient(135deg,#696CFF 0%,#5558e3 100%); border:1px solid rgba(105,108,255,0.3); box-shadow:0 4px 20px -6px rgba(105,108,255,0.55),0 1px 3px rgba(9,9,11,0.08);'
+            : 'background:#fff; border:1px solid rgba(9,9,11,0.07); box-shadow:0 1px 2px rgba(9,9,11,0.04),0 4px 12px -4px rgba(9,9,11,0.06);'"
         >
-          <span class="w-1.5 h-1.5 rounded-full" :class="isReady ? 'animate-pulse' : 'bg-zinc-300'"
-            :style="isReady ? 'background:#71DD37;' : ''"></span>
-          Checkup
-        </div>
-      </div>
-    </div>
+          <div v-if="isReady" class="absolute -top-8 -right-8 w-32 h-32 rounded-full pointer-events-none" style="background:rgba(255,255,255,0.08);"></div>
+          <div v-if="isReady" class="absolute top-2 right-10 w-16 h-16 rounded-full pointer-events-none" style="background:rgba(255,255,255,0.05);"></div>
 
-    <!-- Last Result -->
-    <div class="card">
-      <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">ผลล่าสุด</p>
+          <div class="relative flex items-center gap-4">
+            <div
+              class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-500"
+              :style="isReady ? 'background:rgba(255,255,255,0.15);' : 'background:#f4f4f6;'"
+            >
+              <svg class="w-7 h-7 transition-colors" :class="isReady ? 'text-white' : 'text-zinc-400'"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </div>
 
-      <div v-if="!scannerStore.lastScan" class="py-0.5">
-        <span class="text-xs text-zinc-400">ยังไม่มีการสแกน</span>
-      </div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm" :class="isReady ? 'text-white' : 'text-[#09090b]'">
+                {{ isReady ? 'พร้อมรับการสแกน' : 'ยังไม่พร้อม' }}
+              </p>
+              <p class="text-xs mt-0.5" :class="isReady ? 'text-indigo-200/80' : 'text-zinc-400'">
+                {{ isReady ? 'สแกนบาร์โค้ดผู้ป่วยได้เลย' : 'เลือกจุดตรวจก่อน' }}
+              </p>
+            </div>
 
-      <div v-else-if="!scannerStore.lastScan.success"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-xl"
-        style="background:#fff5f5; border:1px solid #fecaca;">
-        <div class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style="background:#fee2e2;">
-          <svg class="w-4 h-4" style="color:#FF5151;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="font-semibold text-sm" style="color:#b91c1c;">{{ scannerStore.lastScan.error }}</p>
-          <p class="text-[10px] text-zinc-400 mt-0.5">{{ formatTime(scannerStore.lastScan.timestamp) }}</p>
-        </div>
-        <span class="badge-danger">ผิดพลาด</span>
-      </div>
-
-      <div v-else class="rounded-xl border overflow-hidden"
-        :style="scannerStore.lastScan.cancelled
-          ? 'background:#fafafa; border-color:#e4e4e7;'
-          : scannerStore.lastScan.isNewScan === false
-            ? 'background:#fffbeb; border-color:#fde68a;'
-            : 'background:#f0fdf4; border-color:#bbf7d0;'"
-      >
-        <div class="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
-          <span v-if="scannerStore.lastScan.cancelled" class="badge-zinc">ยกเลิกแล้ว</span>
-          <span v-else-if="scannerStore.lastScan.isNewScan === false" class="badge-amber">ซ้ำ</span>
-          <span v-else class="badge-success">ใหม่</span>
-
-          <span class="text-[10px] text-zinc-400 flex-1">{{ scannerStore.lastScan.data?.station?.name }}</span>
-          <span class="text-[10px] text-zinc-400">{{ formatTime(scannerStore.lastScan.timestamp) }}</span>
-
-          <button
-            v-if="!scannerStore.lastScan.cancelled && scannerStore.lastScan.scanId"
-            @click="scannerStore.cancelScan(scannerStore.lastScan)"
-            :disabled="scannerStore.cancellingId === scannerStore.lastScan.scanId"
-            class="shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-medium disabled:opacity-40 transition-all"
-            style="color:#FF5151; border:1px solid #fecaca;"
-          >
-            {{ scannerStore.cancellingId === scannerStore.lastScan.scanId ? '...' : 'ยกเลิก' }}
-          </button>
-        </div>
-
-        <div class="px-3 pb-2.5 space-y-0.5">
-          <p class="font-semibold text-sm" :class="scannerStore.lastScan.cancelled ? 'text-zinc-400 line-through' : 'text-[#09090b]'">
-            {{ scannerStore.lastScan.patientName }}
-          </p>
-          <div class="flex items-center gap-3 flex-wrap">
-            <span v-if="scannerStore.lastScan.data?.patient?.hn" class="text-[11px] text-zinc-500">HN: {{ scannerStore.lastScan.data.patient.hn }}</span>
-            <span v-if="scannerStore.lastScan.data?.membership?.cn" class="text-[11px] text-zinc-500">CN: {{ scannerStore.lastScan.data.membership.cn }}</span>
+            <div
+              class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium"
+              :style="isReady
+                ? 'background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.2); color:#fff;'
+                : 'background:#f4f4f6; border:1px solid rgba(9,9,11,0.08); color:#71717a;'"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" :class="isReady ? 'animate-pulse' : 'bg-zinc-300'"
+                :style="isReady ? 'background:#71DD37;' : ''"></span>
+              Checkup
+            </div>
           </div>
-          <p v-if="scannerStore.lastScan.data?.membership?.department || scannerStore.lastScan.data?.membership?.companyName"
-            class="text-[11px] text-zinc-400 truncate">
-            {{ [scannerStore.lastScan.data?.membership?.department, scannerStore.lastScan.data?.membership?.companyName].filter(Boolean).join(' · ') }}
-          </p>
-          <p v-if="scannerStore.lastScan.message" class="text-[11px] text-zinc-500 leading-snug pt-0.5">
-            {{ scannerStore.lastScan.message }}
-          </p>
         </div>
-      </div>
-    </div>
 
-    <!-- History -->
-    <div class="card">
-      <div class="flex items-center justify-between mb-2">
-        <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
-          ประวัติ
-          <span v-if="scannerStore.scanHistory.length" class="normal-case text-zinc-300 ml-0.5">· {{ scannerStore.scanHistory.length }}</span>
-        </p>
-        <button v-if="scannerStore.scanHistory.length"
-          @click="scannerStore.clearHistory"
-          class="text-[11px] text-zinc-400 hover:text-zinc-600 transition-colors">ล้าง</button>
-      </div>
+        <!-- Last Result -->
+        <div class="card order-2">
+          <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">ผลล่าสุด</p>
 
-      <div v-if="!scannerStore.scanHistory.length" class="flex items-center gap-2 py-0.5">
-        <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <span class="text-xs text-zinc-400">ไม่มีประวัติ</span>
-      </div>
-
-      <div v-else class="space-y-0.5 max-h-48 overflow-y-auto">
-        <div
-          v-for="(scan, i) in scannerStore.recentScans" :key="i"
-          class="flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors group"
-          :class="scan.cancelled ? 'opacity-50' : scan.success ? 'hover:bg-zinc-50' : ''"
-          :style="!scan.success && !scan.cancelled ? 'background:#fff5f5;' : ''"
-        >
-          <div class="w-1.5 h-1.5 rounded-full shrink-0"
-            :style="scan.cancelled ? 'background:#d4d4d8;' : scan.success ? 'background:#71DD37;' : 'background:#FF5151;'">
+          <div v-if="!scannerStore.lastScan" class="py-0.5">
+            <span class="text-xs text-zinc-400">ยังไม่มีการสแกน</span>
           </div>
-          <span class="flex-1 truncate text-xs"
-            :class="scan.cancelled ? 'text-zinc-400 line-through' : scan.success ? 'text-zinc-700' : ''"
-            :style="!scan.success && !scan.cancelled ? 'color:#FF5151;' : ''">
-            {{ scan.patientName || scan.error }}
-          </span>
-          <span v-if="scan.data?.station?.name"
-            class="shrink-0 text-[10px] text-zinc-400 truncate max-w-[72px]">
-            {{ scan.data.station.name }}
-          </span>
-          <span class="text-[10px] text-zinc-400 shrink-0">{{ formatTime(scan.timestamp, true) }}</span>
-          <button
-            v-if="scan.success && !scan.cancelled && scan.scanId"
-            @click="scannerStore.cancelScan(scan)"
-            :disabled="scannerStore.cancellingId === scan.scanId"
-            class="shrink-0 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded text-[10px] font-medium disabled:opacity-40 transition-all"
-            style="color:#FF5151; border:1px solid #fecaca;"
-          >
-            {{ scannerStore.cancellingId === scan.scanId ? '...' : 'ยกเลิก' }}
-          </button>
-        </div>
-      </div>
-    </div>
 
-    <!-- Log Panel -->
-    <div class="card">
-      <div class="flex items-center justify-between cursor-pointer select-none" @click="showLogs = !showLogs">
-        <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-          logs
-          <span v-if="logStore.entries.length" class="normal-case font-normal text-zinc-300">· {{ logStore.entries.length }}</span>
-          <span v-if="logStore.errorCount"
-            class="px-1.5 py-0.5 rounded text-[9px] font-bold"
-            style="background:#fff5f5; color:#FF5151; border:1px solid #fecaca;">
-            {{ logStore.errorCount }} err
-          </span>
-        </p>
-        <div class="flex items-center gap-2">
-          <button v-if="logStore.entries.length && showLogs" @click.stop="logStore.clear()"
-            class="text-[11px] text-zinc-400 hover:text-zinc-600 transition-colors">ล้าง</button>
-          <svg class="w-3.5 h-3.5 text-zinc-300 transition-transform duration-200"
-            :class="showLogs ? 'rotate-180' : ''"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </div>
-      </div>
-
-      <div v-if="showLogs" class="mt-2 max-h-52 overflow-y-auto space-y-0">
-        <div v-if="!logStore.entries.length" class="text-xs text-zinc-400 py-0.5">ไม่มี logs</div>
-        <div v-for="entry in logStore.entries" :key="entry.id"
-          class="py-1.5 border-b border-zinc-50 last:border-0">
-          <div class="flex items-start gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full shrink-0 mt-1" :style="logDotColor(entry.level)"></span>
-            <span class="text-[10px] text-zinc-400 shrink-0 tabular-nums font-mono">{{ formatLogTime(entry.time) }}</span>
-            <span class="text-[11px] flex-1 min-w-0 break-all leading-snug" :style="logTextColor(entry.level)">{{ entry.message }}</span>
+          <div v-else-if="!scannerStore.lastScan.success"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-xl"
+            style="background:#fff5f5; border:1px solid #fecaca;">
+            <div class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center" style="background:#fee2e2;">
+              <svg class="w-4 h-4" style="color:#FF5151;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-sm" style="color:#b91c1c;">{{ scannerStore.lastScan.error }}</p>
+              <p class="text-[10px] text-zinc-400 mt-0.5">{{ formatTime(scannerStore.lastScan.timestamp) }}</p>
+            </div>
+            <span class="badge-danger">ผิดพลาด</span>
           </div>
-          <div v-if="entry.detail"
-            class="ml-3.5 mt-0.5 text-[10px] text-zinc-400 break-all leading-tight font-mono whitespace-pre-wrap">{{ entry.detail }}</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Scan panel -->
-    <div class="card">
-
-      <div class="flex gap-2 mb-3">
-        <!-- Auto / Manual -->
-        <div class="flex gap-0.5 p-1 rounded-xl flex-1 bg-zinc-100">
-          <button
-            disabled
-            title="ปิดใช้งานชั่วคราว: auto mode"
-            class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 opacity-40 cursor-not-allowed text-zinc-400"
+          <div v-else class="rounded-xl border overflow-hidden"
+            :style="scannerStore.lastScan.cancelled
+              ? 'background:#fafafa; border-color:#e4e4e7;'
+              : scannerStore.lastScan.isNewScan === false
+                ? 'background:#fffbeb; border-color:#fde68a;'
+                : 'background:#f0fdf4; border-color:#bbf7d0;'"
           >
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-            Auto
-          </button>
-          <button
-            @click="authStore.scanInputMode !== 'manual' && authStore.toggleScanInputMode()"
-            class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200"
-            :class="authStore.scanInputMode !== 'manual' && 'text-zinc-400 hover:text-zinc-600'"
-            :style="authStore.scanInputMode === 'manual' ? 'background:#03C3EC; color:#fff;' : ''"
-          >
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
-            </svg>
-            Manual
-          </button>
-        </div>
-      </div>
+            <div class="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
+              <span v-if="scannerStore.lastScan.cancelled" class="badge-zinc">ยกเลิกแล้ว</span>
+              <span v-else-if="scannerStore.lastScan.isNewScan === false" class="badge-amber">ซ้ำ</span>
+              <span v-else class="badge-success">ใหม่</span>
 
-      <div class="flex gap-2">
-        <input
-          v-model="testBarcode"
-          type="text"
-          class="input flex-1 text-xs py-2"
-          placeholder="พิมพ์หรือสแกน barcode"
-          @keydown.enter="runTestScan"
-        />
-        <button
-          @click="runTestScan"
-          :disabled="!testBarcode || isTestLoading"
-          class="shrink-0 px-4 py-2 rounded-xl text-white text-xs font-semibold disabled:opacity-40 transition-all"
-          style="background:#696CFF; box-shadow:0 2px 8px -3px rgba(105,108,255,0.5);"
-        >
-          {{ isTestLoading ? '...' : 'สแกน' }}
-        </button>
-      </div>
-    </div>
+              <span class="text-[10px] text-zinc-400 flex-1">{{ scannerStore.lastScan.data?.station?.name }}</span>
+              <span class="text-[10px] text-zinc-400">{{ formatTime(scannerStore.lastScan.timestamp) }}</span>
 
-    <!-- Remark Card -->
-    <div class="card">
-      <div class="flex items-center gap-2 mb-3">
-        <svg class="w-3.5 h-3.5 shrink-0" style="color:#696CFF;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-        </svg>
-        <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">เพิ่มหมายเหตุ</p>
-      </div>
+              <button
+                v-if="!scannerStore.lastScan.cancelled && scannerStore.lastScan.scanId"
+                @click="scannerStore.cancelScan(scannerStore.lastScan)"
+                :disabled="scannerStore.cancellingId === scannerStore.lastScan.scanId"
+                class="shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-medium disabled:opacity-40 transition-all"
+                style="color:#FF5151; border:1px solid #fecaca;"
+              >
+                {{ scannerStore.cancellingId === scannerStore.lastScan.scanId ? '...' : 'ยกเลิก' }}
+              </button>
+            </div>
 
-      <div class="space-y-3">
-
-        <!-- ค้นหา -->
-        <div class="flex gap-2">
-          <input v-model="remarkForm.cn" type="text" class="input flex-1 text-xs py-2"
-            placeholder="CN.จุดตรวจ เช่น 691220014.16"
-            @keydown.enter="lookupPatient" />
-          <button @click="lookupPatient" :disabled="!remarkForm.cn || isLookingUp"
-            class="shrink-0 px-3 rounded-xl text-white disabled:opacity-40 transition-all"
-            style="background:#696CFF; box-shadow:0 2px 8px -3px rgba(105,108,255,0.5);">
-            <svg v-if="!isLookingUp" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <svg v-else class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-            </svg>
-          </button>
+            <div class="px-3 pb-2.5 space-y-0.5">
+              <p class="font-semibold text-sm" :class="scannerStore.lastScan.cancelled ? 'text-zinc-400 line-through' : 'text-[#09090b]'">
+                {{ scannerStore.lastScan.patientName }}
+              </p>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span v-if="scannerStore.lastScan.data?.patient?.hn" class="text-[11px] text-zinc-500">HN: {{ scannerStore.lastScan.data.patient.hn }}</span>
+                <span v-if="scannerStore.lastScan.data?.membership?.cn" class="text-[11px] text-zinc-500">CN: {{ scannerStore.lastScan.data.membership.cn }}</span>
+              </div>
+              <p v-if="scannerStore.lastScan.data?.membership?.department || scannerStore.lastScan.data?.membership?.companyName"
+                class="text-[11px] text-zinc-400 truncate">
+                {{ [scannerStore.lastScan.data?.membership?.department, scannerStore.lastScan.data?.membership?.companyName].filter(Boolean).join(' · ') }}
+              </p>
+              <p v-if="scannerStore.lastScan.message" class="text-[11px] text-zinc-500 leading-snug pt-0.5">
+                {{ scannerStore.lastScan.message }}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <!-- Step 2: ผลการค้นหา -->
-        <div v-if="foundPatient" class="space-y-2">
-          <div class="rounded-xl overflow-hidden" style="border:1px solid #e4e4e7;">
-            <!-- ชื่อผู้ป่วย -->
-            <div class="px-3 py-2.5" style="background:#fafafa;">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-zinc-800">{{ foundPatient.name }}</p>
-                  <div class="flex gap-2.5 mt-0.5 flex-wrap">
-                    <span v-if="foundPatient.hn" class="text-[10px] text-zinc-400">HN {{ foundPatient.hn }}</span>
-                    <span class="text-[10px] text-zinc-400">CN {{ foundPatient.cn }}</span>
+        <!-- Scan panel -->
+        <div class="card order-5">
+
+          <div class="flex gap-2 mb-3">
+            <!-- Auto / Manual -->
+            <div class="flex gap-0.5 p-1 rounded-xl flex-1 bg-zinc-100">
+              <button
+                disabled
+                title="ปิดใช้งานชั่วคราว: auto mode"
+                class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 opacity-40 cursor-not-allowed text-zinc-400"
+              >
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Auto
+              </button>
+              <button
+                @click="authStore.scanInputMode !== 'manual' && authStore.toggleScanInputMode()"
+                class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200"
+                :class="authStore.scanInputMode !== 'manual' && 'text-zinc-400 hover:text-zinc-600'"
+                :style="authStore.scanInputMode === 'manual' ? 'background:#03C3EC; color:#fff;' : ''"
+              >
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+                </svg>
+                Manual
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input
+              v-model="testBarcode"
+              type="text"
+              class="input flex-1 text-xs py-2"
+              placeholder="พิมพ์หรือสแกน barcode"
+              @keydown.enter="runTestScan"
+            />
+            <button
+              @click="runTestScan"
+              :disabled="!testBarcode || isTestLoading"
+              class="shrink-0 px-4 py-2 rounded-xl text-white text-xs font-semibold disabled:opacity-40 transition-all"
+              style="background:#696CFF; box-shadow:0 2px 8px -3px rgba(105,108,255,0.5);"
+            >
+              {{ isTestLoading ? '...' : 'สแกน' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Remark Card -->
+        <div class="card order-6">
+          <div class="flex items-center gap-2 mb-3">
+            <svg class="w-3.5 h-3.5 shrink-0" style="color:#696CFF;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">เพิ่มหมายเหตุ</p>
+          </div>
+
+          <div class="space-y-3">
+
+            <!-- ค้นหา -->
+            <div class="flex gap-2">
+              <input v-model="remarkForm.cn" type="text" class="input flex-1 text-xs py-2"
+                placeholder="CN.จุดตรวจ เช่น 691220014.16"
+                @keydown.enter="lookupPatient" />
+              <button @click="lookupPatient" :disabled="!remarkForm.cn || isLookingUp"
+                class="shrink-0 px-3 rounded-xl text-white disabled:opacity-40 transition-all"
+                style="background:#696CFF; box-shadow:0 2px 8px -3px rgba(105,108,255,0.5);">
+                <svg v-if="!isLookingUp" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <svg v-else class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Step 2: ผลการค้นหา -->
+            <div v-if="foundPatient" class="space-y-2">
+              <div class="rounded-xl overflow-hidden" style="border:1px solid #e4e4e7;">
+                <!-- ชื่อผู้ป่วย -->
+                <div class="px-3 py-2.5" style="background:#fafafa;">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-zinc-800">{{ foundPatient.name }}</p>
+                      <div class="flex gap-2.5 mt-0.5 flex-wrap">
+                        <span v-if="foundPatient.hn" class="text-[10px] text-zinc-400">HN {{ foundPatient.hn }}</span>
+                        <span class="text-[10px] text-zinc-400">CN {{ foundPatient.cn }}</span>
+                      </div>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium"
+                      :style="foundPatient.hasExamAtStation
+                        ? 'background:#dcfce7; color:#15803d;'
+                        : 'background:#fef3c7; color:#b45309;'">
+                      {{ foundPatient.hasExamAtStation ? 'มีรายการตรวจ' : 'ไม่มีรายการตรวจ' }}
+                    </span>
+                  </div>
+                  <!-- รหัสพนักงาน / ตำแหน่ง / แผนก / บริษัท -->
+                  <div class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+                    <div v-if="foundPatient.employeeCode">
+                      <p class="text-[9px] text-zinc-400 uppercase tracking-wide">รหัสพนักงาน</p>
+                      <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.employeeCode }}</p>
+                    </div>
+                    <div v-if="foundPatient.position">
+                      <p class="text-[9px] text-zinc-400 uppercase tracking-wide">ตำแหน่ง</p>
+                      <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.position }}</p>
+                    </div>
+                    <div v-if="foundPatient.department">
+                      <p class="text-[9px] text-zinc-400 uppercase tracking-wide">แผนก</p>
+                      <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.department }}</p>
+                    </div>
+                    <div v-if="foundPatient.companyName">
+                      <p class="text-[9px] text-zinc-400 uppercase tracking-wide">บริษัท</p>
+                      <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.companyName }}</p>
+                    </div>
                   </div>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium"
-                  :style="foundPatient.hasExamAtStation
-                    ? 'background:#dcfce7; color:#15803d;'
-                    : 'background:#fef3c7; color:#b45309;'">
-                  {{ foundPatient.hasExamAtStation ? 'มีรายการตรวจ' : 'ไม่มีรายการตรวจ' }}
-                </span>
-              </div>
-              <!-- รหัสพนักงาน / ตำแหน่ง / แผนก / บริษัท -->
-              <div class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
-                <div v-if="foundPatient.employeeCode">
-                  <p class="text-[9px] text-zinc-400 uppercase tracking-wide">รหัสพนักงาน</p>
-                  <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.employeeCode }}</p>
-                </div>
-                <div v-if="foundPatient.position">
-                  <p class="text-[9px] text-zinc-400 uppercase tracking-wide">ตำแหน่ง</p>
-                  <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.position }}</p>
-                </div>
-                <div v-if="foundPatient.department">
-                  <p class="text-[9px] text-zinc-400 uppercase tracking-wide">แผนก</p>
-                  <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.department }}</p>
-                </div>
-                <div v-if="foundPatient.companyName">
-                  <p class="text-[9px] text-zinc-400 uppercase tracking-wide">บริษัท</p>
-                  <p class="text-[10px] text-zinc-600 font-medium">{{ foundPatient.companyName }}</p>
+                <!-- จุดตรวจ + รายการ -->
+                <div class="px-3 py-2 border-t" style="border-color:#f0f0f0;">
+                  <div class="flex items-center gap-1.5 mb-1.5">
+                    <svg class="w-3 h-3 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    </svg>
+                    <span class="text-[10px] font-medium text-zinc-600">{{ foundPatient.station?.name || '-' }}</span>
+                  </div>
+                  <div v-if="foundPatient.examItems?.length" class="flex flex-wrap gap-1">
+                    <span v-for="item in foundPatient.examItems" :key="item.id"
+                      class="px-1.5 py-0.5 rounded text-[10px] leading-tight"
+                      style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;">
+                      {{ item.name }}<span v-if="item.nameEn" class="opacity-60"> · {{ item.nameEn }}</span>
+                    </span>
+                  </div>
+                  <p v-else class="text-[10px] text-zinc-400">ไม่มีรายการตรวจที่จุดนี้</p>
                 </div>
               </div>
+
+              <!-- Step 3: กรอกหมายเหตุ (เฉพาะเมื่อมีรายการตรวจ) -->
+              <template v-if="foundPatient.hasExamAtStation">
+                <div class="space-y-2">
+                  <p class="text-[10px] font-medium text-zinc-400">บันทึกหมายเหตุ</p>
+                  <select v-model="remarkForm.reasonId" class="input text-xs py-2 w-full"
+                    @focus="window.api.setScanPaused(true)" @blur="window.api.setScanPaused(false)">
+                    <option value="">-- เลือกเหตุผล (ไม่บังคับ) --</option>
+                    <option v-for="r in remarkReasons" :key="r.id" :value="r.id">{{ r.title }}</option>
+                  </select>
+                  <textarea v-model="remarkForm.remark" class="input text-xs py-2 w-full resize-none" rows="2"
+                    placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)"
+                    @focus="window.api.setScanPaused(true)" @blur="window.api.setScanPaused(false)"></textarea>
+                  <div class="flex gap-2">
+                    <button @click="submitRemark" :disabled="isSavingRemark"
+                      class="flex-1 py-2 rounded-xl text-xs font-semibold text-white disabled:opacity-40 transition-all"
+                      style="background:#696CFF; box-shadow:0 2px 8px -3px rgba(105,108,255,0.5);">
+                      {{ isSavingRemark ? 'กำลังบันทึก...' : 'บันทึกหมายเหตุ' }}
+                    </button>
+                    <button v-if="foundPatient.existingRemark"
+                      @click="deleteRemark" :disabled="isDeletingRemark"
+                      class="px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 transition-all"
+                      style="color:#ef4444; background:#fff5f5; border:1px solid #fecaca;">
+                      {{ isDeletingRemark ? '...' : 'ลบ' }}
+                    </button>
+                  </div>
+                </div>
+              </template>
             </div>
-            <!-- จุดตรวจ + รายการ -->
-            <div class="px-3 py-2 border-t" style="border-color:#f0f0f0;">
-              <div class="flex items-center gap-1.5 mb-1.5">
-                <svg class="w-3 h-3 text-zinc-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                </svg>
-                <span class="text-[10px] font-medium text-zinc-600">{{ foundPatient.station?.name || '-' }}</span>
-              </div>
-              <div v-if="foundPatient.examItems?.length" class="flex flex-wrap gap-1">
-                <span v-for="item in foundPatient.examItems" :key="item.id"
-                  class="px-1.5 py-0.5 rounded text-[10px] leading-tight"
-                  style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;">
-                  {{ item.name }}<span v-if="item.nameEn" class="opacity-60"> · {{ item.nameEn }}</span>
-                </span>
-              </div>
-              <p v-else class="text-[10px] text-zinc-400">ไม่มีรายการตรวจที่จุดนี้</p>
-            </div>
+
+          </div>
+        </div>
+
+      </div>
+      <div class="contents min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-3 min-[900px]:col-span-7 min-[900px]:min-h-0">
+        <!-- History -->
+        <div class="card order-3 min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:flex min-[900px]:flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
+              ประวัติ
+              <span v-if="scannerStore.scanHistory.length" class="normal-case text-zinc-300 ml-0.5">· {{ scannerStore.scanHistory.length }}</span>
+            </p>
+            <button v-if="scannerStore.scanHistory.length"
+              @click="scannerStore.clearHistory"
+              class="text-[11px] text-zinc-400 hover:text-zinc-600 transition-colors">ล้าง</button>
           </div>
 
-          <!-- Step 3: กรอกหมายเหตุ (เฉพาะเมื่อมีรายการตรวจ) -->
-          <template v-if="foundPatient.hasExamAtStation">
-            <div class="space-y-2">
-              <p class="text-[10px] font-medium text-zinc-400">บันทึกหมายเหตุ</p>
-              <select v-model="remarkForm.reasonId" class="input text-xs py-2 w-full"
-                @focus="window.api.setScanPaused(true)" @blur="window.api.setScanPaused(false)">
-                <option value="">-- เลือกเหตุผล (ไม่บังคับ) --</option>
-                <option v-for="r in remarkReasons" :key="r.id" :value="r.id">{{ r.title }}</option>
-              </select>
-              <textarea v-model="remarkForm.remark" class="input text-xs py-2 w-full resize-none" rows="2"
-                placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)"
-                @focus="window.api.setScanPaused(true)" @blur="window.api.setScanPaused(false)"></textarea>
-              <div class="flex gap-2">
-                <button @click="submitRemark" :disabled="isSavingRemark"
-                  class="flex-1 py-2 rounded-xl text-xs font-semibold text-white disabled:opacity-40 transition-all"
-                  style="background:#696CFF; box-shadow:0 2px 8px -3px rgba(105,108,255,0.5);">
-                  {{ isSavingRemark ? 'กำลังบันทึก...' : 'บันทึกหมายเหตุ' }}
-                </button>
-                <button v-if="foundPatient.existingRemark"
-                  @click="deleteRemark" :disabled="isDeletingRemark"
-                  class="px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 transition-all"
-                  style="color:#ef4444; background:#fff5f5; border:1px solid #fecaca;">
-                  {{ isDeletingRemark ? '...' : 'ลบ' }}
-                </button>
+          <div v-if="!scannerStore.scanHistory.length" class="flex items-center gap-2 py-0.5">
+            <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="text-xs text-zinc-400">ไม่มีประวัติ</span>
+          </div>
+
+          <div v-else class="space-y-0.5 max-h-48 overflow-y-auto min-[900px]:max-h-none min-[900px]:flex-1 min-[900px]:min-h-0">
+            <div
+              v-for="(scan, i) in scannerStore.recentScans" :key="i"
+              class="flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors group"
+              :class="scan.cancelled ? 'opacity-50' : scan.success ? 'hover:bg-zinc-50' : ''"
+              :style="!scan.success && !scan.cancelled ? 'background:#fff5f5;' : ''"
+            >
+              <div class="w-1.5 h-1.5 rounded-full shrink-0"
+                :style="scan.cancelled ? 'background:#d4d4d8;' : scan.success ? 'background:#71DD37;' : 'background:#FF5151;'">
+              </div>
+              <span class="flex-1 truncate text-xs"
+                :class="scan.cancelled ? 'text-zinc-400 line-through' : scan.success ? 'text-zinc-700' : ''"
+                :style="!scan.success && !scan.cancelled ? 'color:#FF5151;' : ''">
+                {{ scan.patientName || scan.error }}
+              </span>
+              <span v-if="scan.data?.station?.name"
+                class="shrink-0 text-[10px] text-zinc-400 truncate max-w-[72px]">
+                {{ scan.data.station.name }}
+              </span>
+              <span class="text-[10px] text-zinc-400 shrink-0">{{ formatTime(scan.timestamp, true) }}</span>
+              <button
+                v-if="scan.success && !scan.cancelled && scan.scanId"
+                @click="scannerStore.cancelScan(scan)"
+                :disabled="scannerStore.cancellingId === scan.scanId"
+                class="shrink-0 opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded text-[10px] font-medium disabled:opacity-40 transition-all"
+                style="color:#FF5151; border:1px solid #fecaca;"
+              >
+                {{ scannerStore.cancellingId === scan.scanId ? '...' : 'ยกเลิก' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <LogPanel class="order-4 min-[900px]:flex-1" :open="showLogs" :collapsible="!isWide" @toggle="showLogs = !showLogs" />
+      </div>
+    </div>
+    <!-- Lab Recheck: กว้าง = ซ้าย (ช่องยิง+สรุป) + ขวา (ประวัติ+log) -->
+    <div v-else class="flex flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-12 min-[900px]:flex-1 min-[900px]:min-h-0">
+      <div class="flex flex-col gap-3 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-3 min-[900px]:col-span-5 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:pr-1 min-[900px]:pb-1">
+        <!-- Recheck scan input -->
+        <div class="card">
+          <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">ยิง Recheck</p>
+          <input
+            ref="recheckInputRef"
+            v-model="recheckBarcode"
+            type="text"
+            class="input w-full text-sm font-mono py-2"
+            placeholder="ยิงบาร์โค้ดแล้วกด Enter... (CN.STATION_ID)"
+            :disabled="!authStore.hasCNGroup || recheckStore.isScanning"
+            autocomplete="off"
+            @keyup.enter="runRecheckScan"
+          />
+          <p v-if="!authStore.hasCNGroup" class="text-[11px] mt-1.5" style="color:#92400e;">กรุณาเลือก CNGroup ก่อน</p>
+        </div>
+
+        <!-- Recheck summary -->
+        <div class="card">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">สรุป CNGroup นี้</p>
+            <button
+              type="button"
+              @click="recheckStore.refreshSummaryNow()"
+              :disabled="!authStore.hasCNGroup || recheckStore.isLoadingSummary"
+              class="flex items-center gap-1 text-[10px] font-medium text-zinc-400 hover:text-zinc-600 transition-colors disabled:opacity-50"
+              title="ดึงยอดล่าสุด"
+            >
+              <svg class="w-3 h-3" :class="{ 'animate-spin': recheckStore.isLoadingSummary }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              รีเฟรช
+            </button>
+          </div>
+          <div v-if="recheckStore.isLoadingSummary && !recheckStore.hasLoadedSummary" class="grid grid-cols-3 gap-2">
+            <div v-for="n in 3" :key="n" class="h-[76px] bg-zinc-100 animate-pulse rounded-xl"></div>
+          </div>
+          <template v-else>
+            <!-- ค้างตรวจสอบ: ต้องไปจัดการที่หน้าเว็บ Lab Recheck (scanner จัดการเองไม่ได้) -->
+            <div v-if="summaryView.needsReview > 0" role="alert"
+              class="mb-2 px-3 py-2 rounded-xl text-xs flex items-start gap-2"
+              style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c;">
+              <svg class="w-3.5 h-3.5 shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              </svg>
+              <span><span class="font-semibold">ค้างตรวจสอบ {{ summaryView.needsReview }} รายการ</span> ต้องจัดการที่หน้าเว็บ Lab Recheck</span>
+            </div>
+
+            <!-- ตัวเลขหลัก = ตัวอย่าง, ตัวรอง = คน (เหมือนหน้าเว็บ) -->
+            <div class="grid grid-cols-3 gap-2">
+              <div v-for="c in summaryCards" :key="c.key" class="px-3 py-2.5 rounded-xl"
+                :style="`background:${c.bg}; border:1px solid ${c.border};`">
+                <p class="text-[10px] font-medium" :style="`color:${c.fg};`">{{ c.label }}</p>
+                <p class="mt-0.5 leading-none" :style="`color:${c.fg};`">
+                  <span class="text-lg font-bold tabular-nums">{{ c.samples }}</span>
+                  <span class="text-[10px] font-medium ml-1 opacity-80">ตัวอย่าง</span>
+                </p>
+                <p v-if="c.patients != null" class="mt-1 text-[10px] tabular-nums" :style="`color:${c.fg}; opacity:0.75;`">
+                  {{ c.patients }} คน
+                </p>
               </div>
             </div>
           </template>
+
+          <!-- รายจุดตรวจ: แถบ = สัดส่วนที่ Lab รับแล้ว -->
+          <ul v-if="summaryView.stations.length" class="mt-2 space-y-1 max-h-48 overflow-y-auto">
+            <li v-for="st in summaryView.stations" :key="st.id"
+              class="px-2.5 py-2 rounded-lg text-xs"
+              :style="st.tone === 'review' ? 'background:#fef2f2; border:1px solid #fecaca;' : 'background:#fafafa; border:1px solid rgba(9,9,11,0.06);'">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-zinc-600 truncate">{{ st.name }}</span>
+                <span class="font-semibold shrink-0 tabular-nums" :style="`color:${stationTone[st.tone].fg};`">{{ st.label }}</span>
+              </div>
+              <div class="mt-1.5 h-1 rounded-full overflow-hidden" style="background:rgba(9,9,11,0.06);"
+                role="progressbar" :aria-valuenow="st.progress" aria-valuemin="0" aria-valuemax="100"
+                :aria-label="`${st.name} Lab รับแล้ว ${st.progress}%`">
+                <div class="h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
+                  :style="`width:${st.progress}%; background:${stationTone[st.tone].bar};`"></div>
+              </div>
+              <p v-if="st.needsReview > 0" class="mt-1 text-[10px] font-medium" style="color:#b91c1c;">ค้างตรวจสอบ {{ st.needsReview }}</p>
+              <p v-if="st.awaitingRegistration > 0" class="mt-1 text-[10px]" style="color:#92400e;">ในนี้รอทะเบียนบันทึกการยิง {{ st.awaitingRegistration }}</p>
+            </li>
+          </ul>
         </div>
 
+      </div>
+      <div class="flex flex-col gap-3 min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-3 min-[900px]:col-span-7 min-[900px]:min-h-0">
+        <!-- Recheck history -->
+        <div class="card min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:flex min-[900px]:flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
+              ประวัติ Recheck
+              <span v-if="recheckStore.history.length" class="normal-case text-zinc-300 ml-0.5">· {{ recheckStore.history.length }}</span>
+            </p>
+            <button v-if="recheckStore.history.length" @click="recheckStore.clearHistory()"
+              class="text-[11px] text-zinc-400 hover:text-zinc-600 transition-colors">ล้าง</button>
+          </div>
+
+          <div v-if="!recheckStore.recentHistory.length" class="text-xs text-zinc-400 py-1">ยังไม่มีการยิงบาร์โค้ด</div>
+          <div v-else class="space-y-1.5 max-h-72 overflow-y-auto min-[900px]:max-h-none min-[900px]:flex-1 min-[900px]:min-h-0">
+            <div v-for="(entry, i) in recheckStore.recentHistory" :key="i"
+              class="flex items-start gap-2 px-2.5 py-2 rounded-xl transition-all"
+              :class="entry.status === 'cancelled' ? 'opacity-50' : ''"
+              style="background:#fafafa; border:1px solid rgba(9,9,11,0.06);">
+              <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold"
+                :style="entry.status === 'ok' ? 'background:#dcfce7;color:#15803d;'
+                  : entry.status === 'duplicate' ? 'background:#fef3c7;color:#92400e;'
+                  : entry.status === 'cancelled' ? 'background:#f4f4f5;color:#71717a;'
+                  : 'background:#fee2e2;color:#b91c1c;'">
+                {{ entry.status === 'ok' ? 'สำเร็จ' : entry.status === 'duplicate' ? 'ซ้ำ' : entry.status === 'cancelled' ? 'ยกเลิก' : 'ผิดพลาด' }}
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-medium truncate" :class="entry.status === 'cancelled' ? 'line-through text-zinc-400' : 'text-[#09090b]'">
+                  {{ entry.name || entry.barcode || '-' }}
+                </p>
+                <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
+                  <span v-if="entry.barcode" class="font-mono">{{ entry.barcode }}</span>
+                  <span v-if="entry.station">· {{ entry.station }}</span>
+                  <span>· {{ entry.time }}</span>
+                </div>
+                <p v-if="entry.message && entry.status === 'error'" class="text-[10px] mt-0.5" style="color:#b91c1c;">{{ entry.message }}</p>
+              </div>
+              <button v-if="(entry.status === 'ok' || entry.status === 'duplicate') && entry.scanItemId"
+                @click="handleCancelRecheckEntry(entry)"
+                class="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded"
+                style="color:#ef4444; border:1px solid #fecaca;">ยกเลิก</button>
+            </div>
+          </div>
+        </div>
+
+        <LogPanel class="min-[900px]:flex-1" :open="showLogs" :collapsible="!isWide" @toggle="showLogs = !showLogs" />
       </div>
     </div>
-
-    </template>
-    <template v-else>
-
-      <!-- Recheck scan input -->
-      <div class="card">
-        <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">ยิง Recheck</p>
-        <input
-          ref="recheckInputRef"
-          v-model="recheckBarcode"
-          type="text"
-          class="input w-full text-sm font-mono py-2"
-          placeholder="ยิงบาร์โค้ดแล้วกด Enter... (CN.STATION_ID)"
-          :disabled="!authStore.hasCNGroup || recheckStore.isScanning"
-          autocomplete="off"
-          @keyup.enter="runRecheckScan"
-        />
-        <p v-if="!authStore.hasCNGroup" class="text-[11px] mt-1.5" style="color:#92400e;">กรุณาเลือก CNGroup ก่อน</p>
-      </div>
-
-      <!-- Recheck summary -->
-      <div class="card">
-        <div class="flex items-center justify-between mb-2">
-          <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">สรุป CNGroup นี้</p>
-          <button
-            type="button"
-            @click="recheckStore.refreshSummaryNow()"
-            :disabled="!authStore.hasCNGroup || recheckStore.isLoadingSummary"
-            class="flex items-center gap-1 text-[10px] font-medium text-zinc-400 hover:text-zinc-600 transition-colors disabled:opacity-50"
-            title="ดึงยอดล่าสุด"
-          >
-            <svg class="w-3 h-3" :class="{ 'animate-spin': recheckStore.isLoadingSummary }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            รีเฟรช
-          </button>
-        </div>
-        <div v-if="recheckStore.isLoadingSummary && !recheckStore.hasLoadedSummary" class="grid grid-cols-3 gap-2">
-          <div v-for="n in 3" :key="n" class="h-[76px] bg-zinc-100 animate-pulse rounded-xl"></div>
-        </div>
-        <template v-else>
-          <!-- ค้างตรวจสอบ: ต้องไปจัดการที่หน้าเว็บ Lab Recheck (scanner จัดการเองไม่ได้) -->
-          <div v-if="summaryView.needsReview > 0" role="alert"
-            class="mb-2 px-3 py-2 rounded-xl text-xs flex items-start gap-2"
-            style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c;">
-            <svg class="w-3.5 h-3.5 shrink-0 mt-px" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-            </svg>
-            <span><span class="font-semibold">ค้างตรวจสอบ {{ summaryView.needsReview }} รายการ</span> ต้องจัดการที่หน้าเว็บ Lab Recheck</span>
-          </div>
-
-          <!-- ตัวเลขหลัก = ตัวอย่าง, ตัวรอง = คน (เหมือนหน้าเว็บ) -->
-          <div class="grid grid-cols-3 gap-2">
-            <div v-for="c in summaryCards" :key="c.key" class="px-3 py-2.5 rounded-xl"
-              :style="`background:${c.bg}; border:1px solid ${c.border};`">
-              <p class="text-[10px] font-medium" :style="`color:${c.fg};`">{{ c.label }}</p>
-              <p class="mt-0.5 leading-none" :style="`color:${c.fg};`">
-                <span class="text-lg font-bold tabular-nums">{{ c.samples }}</span>
-                <span class="text-[10px] font-medium ml-1 opacity-80">ตัวอย่าง</span>
-              </p>
-              <p v-if="c.patients != null" class="mt-1 text-[10px] tabular-nums" :style="`color:${c.fg}; opacity:0.75;`">
-                {{ c.patients }} คน
-              </p>
-            </div>
-          </div>
-        </template>
-
-        <!-- รายจุดตรวจ: แถบ = สัดส่วนที่ Lab รับแล้ว -->
-        <ul v-if="summaryView.stations.length" class="mt-2 space-y-1 max-h-48 overflow-y-auto">
-          <li v-for="st in summaryView.stations" :key="st.id"
-            class="px-2.5 py-2 rounded-lg text-xs"
-            :style="st.tone === 'review' ? 'background:#fef2f2; border:1px solid #fecaca;' : 'background:#fafafa; border:1px solid rgba(9,9,11,0.06);'">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-zinc-600 truncate">{{ st.name }}</span>
-              <span class="font-semibold shrink-0 tabular-nums" :style="`color:${stationTone[st.tone].fg};`">{{ st.label }}</span>
-            </div>
-            <div class="mt-1.5 h-1 rounded-full overflow-hidden" style="background:rgba(9,9,11,0.06);"
-              role="progressbar" :aria-valuenow="st.progress" aria-valuemin="0" aria-valuemax="100"
-              :aria-label="`${st.name} Lab รับแล้ว ${st.progress}%`">
-              <div class="h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
-                :style="`width:${st.progress}%; background:${stationTone[st.tone].bar};`"></div>
-            </div>
-            <p v-if="st.needsReview > 0" class="mt-1 text-[10px] font-medium" style="color:#b91c1c;">ค้างตรวจสอบ {{ st.needsReview }}</p>
-            <p v-if="st.awaitingRegistration > 0" class="mt-1 text-[10px]" style="color:#92400e;">ในนี้รอทะเบียนบันทึกการยิง {{ st.awaitingRegistration }}</p>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Recheck history -->
-      <div class="card">
-        <div class="flex items-center justify-between mb-2">
-          <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
-            ประวัติ Recheck
-            <span v-if="recheckStore.history.length" class="normal-case text-zinc-300 ml-0.5">· {{ recheckStore.history.length }}</span>
-          </p>
-          <button v-if="recheckStore.history.length" @click="recheckStore.clearHistory()"
-            class="text-[11px] text-zinc-400 hover:text-zinc-600 transition-colors">ล้าง</button>
-        </div>
-
-        <div v-if="!recheckStore.recentHistory.length" class="text-xs text-zinc-400 py-1">ยังไม่มีการยิงบาร์โค้ด</div>
-        <div v-else class="space-y-1.5 max-h-72 overflow-y-auto">
-          <div v-for="(entry, i) in recheckStore.recentHistory" :key="i"
-            class="flex items-start gap-2 px-2.5 py-2 rounded-xl transition-all"
-            :class="entry.status === 'cancelled' ? 'opacity-50' : ''"
-            style="background:#fafafa; border:1px solid rgba(9,9,11,0.06);">
-            <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold"
-              :style="entry.status === 'ok' ? 'background:#dcfce7;color:#15803d;'
-                : entry.status === 'duplicate' ? 'background:#fef3c7;color:#92400e;'
-                : entry.status === 'cancelled' ? 'background:#f4f4f5;color:#71717a;'
-                : 'background:#fee2e2;color:#b91c1c;'">
-              {{ entry.status === 'ok' ? 'สำเร็จ' : entry.status === 'duplicate' ? 'ซ้ำ' : entry.status === 'cancelled' ? 'ยกเลิก' : 'ผิดพลาด' }}
-            </span>
-            <div class="flex-1 min-w-0">
-              <p class="text-xs font-medium truncate" :class="entry.status === 'cancelled' ? 'line-through text-zinc-400' : 'text-[#09090b]'">
-                {{ entry.name || entry.barcode || '-' }}
-              </p>
-              <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
-                <span v-if="entry.barcode" class="font-mono">{{ entry.barcode }}</span>
-                <span v-if="entry.station">· {{ entry.station }}</span>
-                <span>· {{ entry.time }}</span>
-              </div>
-              <p v-if="entry.message && entry.status === 'error'" class="text-[10px] mt-0.5" style="color:#b91c1c;">{{ entry.message }}</p>
-            </div>
-            <button v-if="(entry.status === 'ok' || entry.status === 'duplicate') && entry.scanItemId"
-              @click="handleCancelRecheckEntry(entry)"
-              class="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded"
-              style="color:#ef4444; border:1px solid #fecaca;">ยกเลิก</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Log Panel (recheck mode) -->
-      <div class="card">
-        <div class="flex items-center justify-between cursor-pointer select-none" @click="showLogs = !showLogs">
-          <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-            logs
-            <span v-if="logStore.entries.length" class="normal-case font-normal text-zinc-300">· {{ logStore.entries.length }}</span>
-            <span v-if="logStore.errorCount"
-              class="px-1.5 py-0.5 rounded text-[9px] font-bold"
-              style="background:#fff5f5; color:#FF5151; border:1px solid #fecaca;">
-              {{ logStore.errorCount }} err
-            </span>
-          </p>
-          <div class="flex items-center gap-2">
-            <button v-if="logStore.entries.length && showLogs" @click.stop="logStore.clear()"
-              class="text-[11px] text-zinc-400 hover:text-zinc-600 transition-colors">ล้าง</button>
-            <svg class="w-3.5 h-3.5 text-zinc-300 transition-transform duration-200"
-              :class="showLogs ? 'rotate-180' : ''"
-              fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </div>
-        </div>
-
-        <div v-if="showLogs" class="mt-2 max-h-52 overflow-y-auto space-y-0">
-          <div v-if="!logStore.entries.length" class="text-xs text-zinc-400 py-0.5">ไม่มี logs</div>
-          <div v-for="entry in logStore.entries" :key="entry.id"
-            class="py-1.5 border-b border-zinc-50 last:border-0">
-            <div class="flex items-start gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full shrink-0 mt-1" :style="logDotColor(entry.level)"></span>
-              <span class="text-[10px] text-zinc-400 shrink-0 tabular-nums font-mono">{{ formatLogTime(entry.time) }}</span>
-              <span class="text-[11px] flex-1 min-w-0 break-all leading-snug" :style="logTextColor(entry.level)">{{ entry.message }}</span>
-            </div>
-            <div v-if="entry.detail"
-              class="ml-3.5 mt-0.5 text-[10px] text-zinc-400 break-all leading-tight font-mono whitespace-pre-wrap">{{ entry.detail }}</div>
-          </div>
-        </div>
-      </div>
-
-    </template>
 
     </template>
 
@@ -812,6 +746,8 @@ import { useRecheckStore } from '../stores/recheck'
 import { buildSummaryView } from '../utils/recheckSummary'
 import { filterStations } from '../utils/stationFilter'
 import PickerPopover from '../components/PickerPopover.vue'
+import LogPanel from '../components/LogPanel.vue'
+import { useMediaQuery } from '../composables/useMediaQuery'
 
 const authStore = useAuthStore()
 const scannerStore = useScannerStore()
@@ -906,6 +842,8 @@ const isReady = computed(() =>
 const showStationSelect = ref(false)
 const showCNGroupSelect = ref(false)
 const showLogs = ref(false)
+// หน้าต่างกว้างพอแสดง 2 คอลัมน์ → log เปิดค้างตลอด
+const isWide = useMediaQuery('(min-width: 900px)')
 
 const cnGroups = ref([])
 const isLoadingCNGroups = ref(false)
@@ -1167,21 +1105,6 @@ async function submitRemark() {
   } finally {
     isSavingRemark.value = false
   }
-}
-
-function formatLogTime(t) {
-  const d = t instanceof Date ? t : new Date(t)
-  return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-}
-
-function logDotColor(level) {
-  const map = { success: 'background:#71DD37;', error: 'background:#FF5151;', warn: 'background:#FFAB00;', info: 'background:#03C3EC;' }
-  return map[level] || 'background:#d4d4d8;'
-}
-
-function logTextColor(level) {
-  const map = { error: 'color:#FF5151;', warn: 'color:#92400e;' }
-  return map[level] || 'color:#3f3f46;'
 }
 
 function formatTime(ts, short = false) {

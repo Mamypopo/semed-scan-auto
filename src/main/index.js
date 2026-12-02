@@ -42,8 +42,8 @@ function createWindow() {
   const isDev = process.env.NODE_ENV === 'development' || process.argv.includes('--dev')
   
   mainWindow = new BrowserWindow({
-    width: 480,
-    height: 700,
+    width: 1100,
+    height: 740,
     minWidth: 400,
     minHeight: 600,
     webPreferences: {

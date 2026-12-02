@@ -5,7 +5,7 @@
       class="sticky top-0 z-50 h-12 px-4 flex items-center"
       style="background: rgba(255,255,255,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(9,9,11,0.07); box-shadow: 0 1px 0 rgba(9,9,11,0.04);"
     >
-      <div class="max-w-lg mx-auto w-full flex items-center justify-between">
+      <div class="mx-auto w-full flex items-center justify-between" :class="contentWidth">
         <!-- Brand -->
         <div class="flex items-center gap-2.5">
           <div
@@ -74,7 +74,8 @@
     </div>
 
     <!-- Main -->
-    <main class="max-w-lg mx-auto px-4 py-4">
+    <!-- เข้าระบบแล้ว: ใช้ความกว้างเต็มหน้าต่าง (bento) / หน้า Login: แคบกลางจอเหมือนเดิม -->
+    <main class="mx-auto px-4 py-4" :class="contentWidth">
       <div v-if="isInitializing" class="flex items-center justify-center py-20">
         <div class="w-6 h-6 border-2 border-zinc-200 border-t-purple-500 rounded-full animate-spin"></div>
       </div>
@@ -87,7 +88,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useAuthStore } from './stores/auth'
 import Swal from 'sweetalert2'
 import { useScanner } from './composables/useScanner'
@@ -96,6 +97,7 @@ import DashboardView from './views/DashboardView.vue'
 
 const authStore = useAuthStore()
 const isInitializing = ref(true)
+const contentWidth = computed(() => authStore.isAuthenticated ? 'max-w-[1440px]' : 'max-w-lg')
 const updateStatus = reactive({ type: null, version: null, percent: 0 })
 const appVersion = __APP_VERSION__
 useScanner()
