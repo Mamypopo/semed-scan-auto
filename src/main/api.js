@@ -90,6 +90,18 @@ async function getStations(search = '') {
 }
 
 /**
+ * ดึงเฉพาะจุดตรวจ LAB ที่ active (ใช้ใน Lab Recheck) — ไม่มี search ฝั่ง server ค้นหาในแอปเอง
+ * @returns {Promise<{ success: boolean, data: Array<{ id, name, isSpecial, specialType }> }>}
+ */
+async function getLabStations() {
+  const response = await api.get('/scan/recheck/lab-stations')
+  return {
+    success: response.data?.success !== false,
+    data: response.data?.data || []
+  }
+}
+
+/**
  * ดึงรายการ CNGroup ทั้งหมดสำหรับ dropdown
  * @returns {Promise}
  */
@@ -214,6 +226,7 @@ module.exports = {
   api,
   login,
   getStations,
+  getLabStations,
   getCNGroups,
   sendScanData,
   cancelScan,

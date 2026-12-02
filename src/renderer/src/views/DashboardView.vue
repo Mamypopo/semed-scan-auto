@@ -795,6 +795,7 @@ import { useScannerStore } from '../stores/scanner'
 import { useLogStore } from '../stores/log'
 import { useRecheckStore } from '../stores/recheck'
 import { buildSummaryView } from '../utils/recheckSummary'
+import { filterStations } from '../utils/stationFilter'
 
 const authStore = useAuthStore()
 const scannerStore = useScannerStore()
@@ -969,18 +970,39 @@ function stationName(s) {
   return found ? found.name : `#${s.id}`
 }
 
+// Lab Recheck: รายการจุดตรวจ LAB ทั้งหมด (โหลดครั้งเดียว แล้วค้นหาในแอป เพราะ lab-stations ไม่มี search)
+let labStationsAll = null
+
+function fillSelectedStationNames(list) {
+  authStore.selectedStations.forEach(sel => {
+    if (!sel.name) {
+      const found = list.find(s => s.id === sel.id)
+      if (found) sel.name = found.name
+    }
+  })
+}
+
 async function loadStations(search = '') {
+  // Lab Recheck มีรายการในมือแล้ว — กรองในแอปเลย ไม่ยิง API ทุกครั้งที่พิมพ์
+  if (authStore.isRecheckMode && labStationsAll) {
+    stations.value = filterStations(labStationsAll, search)
+    return
+  }
   isLoadingStations.value = true
   try {
-    const result = await window.api.getStations(search)
-    if (result.success) {
-      stations.value = result.data
-      authStore.selectedStations.forEach(sel => {
-        if (!sel.name) {
-          const found = result.data.find(s => s.id === sel.id)
-          if (found) sel.name = found.name
-        }
-      })
+    if (authStore.isRecheckMode) {
+      const result = await window.api.getLabStations()
+      if (result.success) {
+        labStationsAll = result.data
+        stations.value = filterStations(labStationsAll, search)
+        fillSelectedStationNames(labStationsAll)
+      }
+    } else {
+      const result = await window.api.getStations(search)
+      if (result.success) {
+        stations.value = result.data
+        fillSelectedStationNames(result.data)
+      }
     }
   } catch (e) {
     console.error('Failed to load stations:', e)
@@ -989,8 +1011,16 @@ async function loadStations(search = '') {
   }
 }
 
+// เปลี่ยนโหมด → รายการจุดตรวจคนละชุด ล้างของเดิม
+watch(() => authStore.isRecheckMode, () => {
+  labStationsAll = null
+  stations.value = []
+})
+
 function onStationSearch() {
   clearTimeout(searchTimer)
+  // Lab Recheck กรองในแอป ไม่ต้องรอ debounce
+  if (authStore.isRecheckMode && labStationsAll) return loadStations(stationSearch.value)
   searchTimer = setTimeout(() => loadStations(stationSearch.value), 300)
 }
 

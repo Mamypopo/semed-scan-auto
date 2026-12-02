@@ -11,7 +11,7 @@ const { recheckWithRetry } = require('./recheck-retry')
 const { recheckErrorMessage } = require('./recheck-message')
 const { attachTiming } = require('./request-timing')
 const { getMergedConfig, isSoundEnabled, getApiBaseUrl, getWebBaseUrl } = require('./config')
-const { api, login, getStations, getCNGroups, sendScanData, cancelScan, verifyToken, lookupPatient, getRemarkReasons, createStationRemark, deleteStationRemark, recheckCheckpoint, cancelRecheck, getRecheckSummary } = require('./api')
+const { api, login, getStations, getLabStations, getCNGroups, sendScanData, cancelScan, verifyToken, lookupPatient, getRemarkReasons, createStationRemark, deleteStationRemark, recheckCheckpoint, cancelRecheck, getRecheckSummary } = require('./api')
 
 let mainWindow
 let scannerWorker
@@ -718,6 +718,18 @@ ipcMain.handle('stations:get', async (event, search) => {
   } catch (error) {
     const status = error.response?.status
     sendLog('error', `โหลดจุดตรวจล้มเหลว${status ? ` (${status})` : ''}`, error.response?.data?.message || error.message)
+    return { success: false, message: error.message }
+  }
+})
+
+ipcMain.handle('stations:getLab', async () => {
+  try {
+    const result = await getLabStations()
+    sendLog('info', `โหลดจุดตรวจ LAB: ${result.data?.length || 0} รายการ`)
+    return JSON.parse(JSON.stringify(result))
+  } catch (error) {
+    const status = error.response?.status
+    sendLog('error', `โหลดจุดตรวจ LAB ล้มเหลว${status ? ` (${status})` : ''}`, error.response?.data?.message || error.message)
     return { success: false, message: error.message }
   }
 })

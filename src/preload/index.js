@@ -50,6 +50,12 @@ contextBridge.exposeInMainWorld('api', {
    */
   getStations: (search) => ipcRenderer.invoke('stations:get', search),
 
+  /**
+   * จุดตรวจ LAB ที่ active (ใช้ใน Lab Recheck) — ไม่มี search ค้นหาในแอปเอง
+   * @returns {Promise<Object>} - { success, data: [{ id, name, isSpecial, specialType }] }
+   */
+  getLabStations: () => ipcRenderer.invoke('stations:getLab'),
+
   // ============ CNGroup APIs ============
 
   /**
