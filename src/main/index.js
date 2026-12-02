@@ -238,7 +238,8 @@ async function handleRecheckScan(barcode) {
     showNotification({ type: 'error', title: '⚠️ ไม่มี CNGroup', body: 'กรุณาเลือก CNGroup ก่อนสแกน' })
     if (isSoundEnabled()) playSound('error')
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('scan:error', {
+      // โหมด Lab: ส่งเข้า 'ประวัติ Recheck' (เดิมไปค้างที่ประวัติของโหมด Checkpoint)
+      mainWindow.webContents.send('recheck:error', {
         success: false,
         error: 'กรุณาเลือก CNGroup ก่อนสแกน',
         timestamp: new Date().toISOString()
@@ -258,7 +259,8 @@ async function handleRecheckScan(barcode) {
       showNotification({ type: 'error', title: '⛔ จุดตรวจไม่ตรงกัน', body: errMsg })
       if (isSoundEnabled()) playSound('error')
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('scan:error', {
+        // โหมด Lab: ส่งเข้า 'ประวัติ Recheck' (เดิมไปค้างที่ประวัติของโหมด Checkpoint)
+      mainWindow.webContents.send('recheck:error', {
           success: false,
           error: errMsg,
           timestamp: new Date().toISOString()

@@ -799,9 +799,12 @@ const setupWarnings = computed(() => getSetupWarnings({
   scanInputMode: authStore.scanInputMode
 }))
 
-// เปลี่ยนโหมด → ล้าง log ของโหมดเก่า (กันปนกัน) แล้วบอกว่าเริ่มนับจากตอนไหน
+// เปลี่ยนโหมด → ล้าง log และประวัติ/ผลล่าสุดของโหมดเก่า (กันปนกัน) แล้วบอกว่าเริ่มนับจากตอนไหน
 watch(() => authStore.workflowMode, (mode, prev) => {
-  if (mode && mode !== prev) logStore.startSession(`เปลี่ยนเป็นโหมด ${mode === 'recheck' ? 'Lab Recheck' : 'Checkpoint'}`)
+  if (!mode || mode === prev) return
+  scannerStore.clearHistory()
+  recheckStore.clearHistory()
+  logStore.startSession(`เปลี่ยนเป็นโหมด ${mode === 'recheck' ? 'Lab Recheck' : 'Checkpoint'}`)
 })
 
 
