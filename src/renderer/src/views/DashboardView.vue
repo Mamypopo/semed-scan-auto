@@ -120,7 +120,7 @@
       </PickerPopover>
 
       <!-- Station picker -->
-      <PickerPopover v-model:open="showStationSelect" label="เลือกจุดตรวจ" class="flex-1 min-w-[220px]">
+      <PickerPopover v-model:open="showStationSelect" label="เลือกจุดตรวจ" align="end" class="flex-1 min-w-[220px]">
         <template #trigger="{ open, toggle }">
           <div class="flex items-start gap-2">
             <button
@@ -616,7 +616,7 @@
         </div>
 
         <!-- Recheck summary -->
-        <div class="card">
+        <div class="card min-[900px]:flex-1 min-[900px]:min-h-0 min-[900px]:flex min-[900px]:flex-col">
           <div class="flex items-center justify-between mb-2">
             <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">สรุป CNGroup นี้</p>
             <button
@@ -663,7 +663,7 @@
           </template>
 
           <!-- รายจุดตรวจ: แถบ = สัดส่วนที่ Lab รับแล้ว -->
-          <ul v-if="summaryView.stations.length" class="mt-2 space-y-1 max-h-48 overflow-y-auto">
+          <ul v-if="summaryView.stations.length" class="mt-2 space-y-1 max-h-48 overflow-y-auto min-[900px]:max-h-none min-[900px]:flex-1 min-[900px]:min-h-0">
             <li v-for="st in summaryView.stations" :key="st.id"
               class="px-2.5 py-2 rounded-lg text-xs"
               :style="st.tone === 'review' ? 'background:#fef2f2; border:1px solid #fecaca;' : 'background:#fafafa; border:1px solid rgba(9,9,11,0.06);'">

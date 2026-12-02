@@ -11,6 +11,9 @@
     return String(title || '').trim().replace(LEADING_EMOJI, '').trim()
   }
 
+  // แยก "ป้าย: ค่า" เฉพาะป้ายที่รู้จัก — ข้อความอื่น (เช่น error "จุดตรวจไม่ตรงกัน: …") แสดงเต็มแบบข้อความธรรมดา
+  var KNOWN_LABELS = { 'ผู้ป่วย': true, 'CN': true, 'จุดตรวจ': true }
+
   function parseBodyLines(body) {
     return String(body || '')
       .split('\n')
@@ -18,8 +21,8 @@
       .filter(Boolean)
       .map(function (line) {
         var i = line.indexOf(': ')
-        if (i <= 0) return { label: null, value: line, primary: false }
-        var label = line.slice(0, i).trim()
+        var label = i > 0 ? line.slice(0, i).trim() : ''
+        if (!KNOWN_LABELS[label]) return { label: null, value: line, primary: false }
         return { label: label, value: line.slice(i + 2).trim(), primary: label === 'ผู้ป่วย' }
       })
   }

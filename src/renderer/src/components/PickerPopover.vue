@@ -4,8 +4,8 @@
 
     <!-- กล่องลอยทับเนื้อหา (ไม่ดันลง) ปิดได้: กดข้างนอก / Esc / ปุ่มเดิม / ปุ่มในกล่อง -->
     <div v-if="open"
-      class="absolute left-0 top-full mt-1.5 z-40 w-full min-w-[300px] max-w-[min(440px,calc(100vw-2rem))] card animate-in"
-      :class="panelClass"
+      class="absolute top-full mt-1.5 z-40 w-full min-w-[300px] max-w-[min(440px,calc(100vw-2rem))] card animate-in"
+      :class="[align === 'end' ? 'right-0' : 'left-0', panelClass]"
       role="dialog"
       :aria-label="label"
       style="box-shadow:0 16px 40px -12px rgba(9,9,11,0.25), 0 2px 6px rgba(9,9,11,0.06);">
@@ -23,6 +23,8 @@ import { ref, watch, onBeforeUnmount, nextTick } from 'vue'
 const props = defineProps({
   open: { type: Boolean, default: false },
   label: { type: String, default: '' },
+  // 'end' = ชิดขวาของปุ่ม (ใช้กับตัวเลือกที่อยู่ฝั่งขวา กันกล่องล้นขอบจอ)
+  align: { type: String, default: 'start' },
   panelClass: { type: String, default: '' }
 })
 const emit = defineEmits(['update:open'])

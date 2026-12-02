@@ -31,8 +31,16 @@ test('parseBodyLines — ไม่มี ": " เป็นข้อความ�
 })
 
 test('parseBodyLines — แยกที่ ": " ตัวแรกเท่านั้น', () => {
+  assert.deepEqual(parseBodyLines('จุดตรวจ: X-Ray: ห้อง 2'), [
+    { label: 'จุดตรวจ', value: 'X-Ray: ห้อง 2', primary: false }
+  ])
+})
+
+test('parseBodyLines — แยกป้ายเฉพาะ ผู้ป่วย/CN/จุดตรวจ ข้อความ error ที่มี ": " ยังเป็นข้อความเต็ม (ไม่ถูกตัด)', () => {
+  const msg = 'จุดตรวจไม่ตรงกัน: บาร์โค้ดนี้เป็นของจุดตรวจ #16 แต่ไม่อยู่ในรายการที่เลือก'
+  assert.deepEqual(parseBodyLines(msg), [{ label: null, value: msg, primary: false }])
   assert.deepEqual(parseBodyLines('หมายเหตุ: เวลา 10: 20'), [
-    { label: 'หมายเหตุ', value: 'เวลา 10: 20', primary: false }
+    { label: null, value: 'หมายเหตุ: เวลา 10: 20', primary: false }
   ])
 })
 

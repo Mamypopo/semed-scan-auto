@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, Menu } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu, screen } = require('electron')
+const { fitWindowSize } = require('./window-size')
 const { autoUpdater } = require('electron-updater')
 const path = require('path')
 const { fork } = require('child_process')
@@ -40,12 +41,16 @@ function sendLog(level, message, detail = null) {
 function createWindow() {
   Menu.setApplicationMenu(null)
   const isDev = process.env.NODE_ENV === 'development' || process.argv.includes('--dev')
-  
+
+  // 1100×740 แต่ไม่เกินพื้นที่จอ (เช่น จอ 1366×768 สูงได้ราว 728)
+  const MIN = { width: 400, height: 600 }
+  const size = fitWindowSize({ width: 1100, height: 740 }, MIN, screen.getPrimaryDisplay().workAreaSize)
+
   mainWindow = new BrowserWindow({
-    width: 1100,
-    height: 740,
-    minWidth: 400,
-    minHeight: 600,
+    width: size.width,
+    height: size.height,
+    minWidth: MIN.width,
+    minHeight: MIN.height,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,

@@ -59,6 +59,7 @@
   }
   .title {
     font-size: 11.5px;
+    line-height: 1.3;
     font-weight: 600;
     color: var(--tone);
     filter: brightness(0.82);
@@ -86,6 +87,8 @@
   /* บรรทัดผู้ป่วย = สิ่งที่ต้องเช็คแวบเดียว */
   .line.primary .label { display: none; }
   .line.primary .value { font-size: 14.5px; font-weight: 700; color: #09090b; }
+  /* ชื่อยาวขึ้นบรรทัดที่ 2 ได้ (นามสกุลต้องไม่หาย) */
+  .line.primary .value { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; word-break: break-word; }
   /* ข้อความธรรมดา (เช่น error) ขึ้นได้ 3 บรรทัด — คำแนะนำมักอยู่ท้ายข้อความ */
   .plain {
     font-size: 11.5px;
