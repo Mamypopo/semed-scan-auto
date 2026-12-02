@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'">
+<!-- ฟอนต์ฝังในโปรแกรม ชุดเดียวกับหน้าต่างหลัก (ไฟล์ในเครื่อง ผ่าน CSP 'self') -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -10,8 +12,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    /* CSP ห้ามฟอนต์เว็บ — ใช้ฟอนต์ในเครื่อง (Leelawadee UI = ไทยของ Windows) */
-    font-family: 'Segoe UI', 'Leelawadee UI', Tahoma, sans-serif;
+    font-family: 'Inter', 'Noto Sans Thai', 'Segoe UI', 'Leelawadee UI', Tahoma, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   .wrap { padding: 8px 10px 8px 8px; height: 100%; display: flex; align-items: flex-end; }

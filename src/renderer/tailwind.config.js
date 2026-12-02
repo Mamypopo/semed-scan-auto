@@ -50,8 +50,9 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Inter', 'system-ui', 'sans-serif'],
+        // ไทยใช้ Noto Sans Thai (ฝังในโปรแกรม) — เดิมไม่มี ตัวไทยเลยตกไปฟอนต์ระบบ
+        sans: ['Inter', 'Noto Sans Thai', 'system-ui', 'sans-serif'],
+        display: ['Inter', 'Noto Sans Thai', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'pearl': '0 2px 8px -2px rgba(0, 0, 0, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.02)',

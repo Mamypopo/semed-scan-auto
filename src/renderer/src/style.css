@@ -1,3 +1,6 @@
+/* ฟอนต์ฝังในโปรแกรม (ชุดเดียวกับแจ้งเตือนมุมจอ) — ไม่โหลดจาก Google Fonts */
+@import '../../../assets/fonts/fonts.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

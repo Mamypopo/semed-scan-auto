@@ -15,6 +15,10 @@ export default defineConfig({
     outDir: '../../out/renderer',
     emptyOutDir: true
   },
+  // ฟอนต์อยู่ที่ assets/fonts (นอก src/renderer) — ให้ dev server อ่านได้
+  server: {
+    fs: { allow: [path.resolve(__dirname, '../..')] }
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')
