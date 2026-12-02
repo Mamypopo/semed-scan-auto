@@ -258,50 +258,6 @@
     <!-- Checkpoint: แคบ = คอลัมน์เดียวลำดับเดิม (order-*) / กว้าง ≥900px = ซ้าย (ทำ/ดูผล) + ขวา (ประวัติ+log) -->
     <div v-if="!authStore.isRecheckMode" class="flex flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-12 min-[900px]:flex-1 min-[900px]:min-h-0">
       <div class="contents min-[900px]:flex min-[900px]:flex-col min-[900px]:gap-3 min-[900px]:col-span-5 min-[900px]:min-h-0 min-[900px]:overflow-y-auto min-[900px]:pr-1 min-[900px]:pb-1">
-        <!-- Scanner Status -->
-        <div
-          class="order-1 relative overflow-hidden rounded-2xl p-4 transition-all duration-500"
-          :style="isReady
-            ? 'background:linear-gradient(135deg,#696CFF 0%,#5558e3 100%); border:1px solid rgba(105,108,255,0.3); box-shadow:0 4px 20px -6px rgba(105,108,255,0.55),0 1px 3px rgba(9,9,11,0.08);'
-            : 'background:#fff; border:1px solid rgba(9,9,11,0.07); box-shadow:0 1px 2px rgba(9,9,11,0.04),0 4px 12px -4px rgba(9,9,11,0.06);'"
-        >
-          <div v-if="isReady" class="absolute -top-8 -right-8 w-32 h-32 rounded-full pointer-events-none" style="background:rgba(255,255,255,0.08);"></div>
-          <div v-if="isReady" class="absolute top-2 right-10 w-16 h-16 rounded-full pointer-events-none" style="background:rgba(255,255,255,0.05);"></div>
-
-          <div class="relative flex items-center gap-4">
-            <div
-              class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-500"
-              :style="isReady ? 'background:rgba(255,255,255,0.15);' : 'background:#f4f4f6;'"
-            >
-              <svg class="w-7 h-7 transition-colors" :class="isReady ? 'text-white' : 'text-zinc-400'"
-                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-              </svg>
-            </div>
-
-            <div class="flex-1">
-              <p class="font-semibold text-sm" :class="isReady ? 'text-white' : 'text-[#09090b]'">
-                {{ isReady ? 'พร้อมรับการสแกน' : 'ยังไม่พร้อม' }}
-              </p>
-              <p class="text-xs mt-0.5" :class="isReady ? 'text-indigo-200/80' : 'text-zinc-400'">
-                {{ isReady ? 'สแกนบาร์โค้ดผู้ป่วยได้เลย' : 'เลือกจุดตรวจก่อน' }}
-              </p>
-            </div>
-
-            <div
-              class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium"
-              :style="isReady
-                ? 'background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.2); color:#fff;'
-                : 'background:#f4f4f6; border:1px solid rgba(9,9,11,0.08); color:#71717a;'"
-            >
-              <span class="w-1.5 h-1.5 rounded-full" :class="isReady ? 'animate-pulse' : 'bg-zinc-300'"
-                :style="isReady ? 'background:#71DD37;' : ''"></span>
-              Checkup
-            </div>
-          </div>
-        </div>
-
         <!-- Last Result -->
         <div class="card order-2">
           <p class="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-2">ผลล่าสุด</p>
